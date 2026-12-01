@@ -99,8 +99,15 @@ export function prefix (value, length, children) {
 		// (margin|padding)-inline-(start|end)
 		case 4095: case 3583: case 4068: case 2532:
 			return replace(value, /(.+)-inline(.+)/, WEBKIT + '$1$2') + value
+		// block-size
+		case 5535:
+			// -moz-available does not stretch along the block axis.
+			var fallback = replace(value, /^(block-size:)stretch(?=(?:\s*!\s*important)?\s*;$)/i, '$1' + WEBKIT + 'fill-available')
+			if (fallback !== value)
+				return fallback + value
+			// fallthrough
 		// (min|max)?(width|height|inline-size|block-size)
-		case 8116: case 7059: case 5753: case 5535:
+		case 8116: case 7059: case 5753:
 		case 5445: case 5701: case 4933: case 4677:
 		case 5533: case 5789: case 5021: case 4765:
 			// stretch, max-content, min-content, fill-available

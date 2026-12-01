@@ -163,6 +163,36 @@ describe('Prefixer', () => {
 		expect(prefix(`max-height:min(150px, 200px);`, 10)).to.equal([`max-height:min(150px, 200px);`].join(''))
 	})
 
+	test('stretch on logical block and inline sizes', () => {
+		expect(serialize(compile('a{block-size:stretch;inline-size:stretch}'), middleware([prefixer, stringify]))).to.equal([
+			'a{block-size:-webkit-fill-available;block-size:stretch;',
+			'inline-size:-webkit-fill-available;inline-size:-moz-available;inline-size:fill-available;inline-size:stretch;}'
+		].join(''))
+	})
+
+	test('block-size stretch with !important', () => {
+		['!important', ' !important'].forEach(suffix => {
+			expect(prefix(`block-size:stretch${suffix};`, 10)).to.equal(`block-size:-webkit-fill-available${suffix};block-size:stretch${suffix};`)
+		})
+	})
+
+	test('block-size stretch is case-insensitive', () => {
+		expect(prefix('block-size:sTRETCH;', 10)).to.equal('block-size:-webkit-fill-available;block-size:sTRETCH;')
+		expect(prefix('block-size:STRETCH!IMPORTANT;', 10)).to.equal('block-size:-webkit-fill-available!IMPORTANT;block-size:STRETCH!IMPORTANT;')
+		expect(prefix('block-size:Stretch !Important;', 10)).to.equal('block-size:-webkit-fill-available !Important;block-size:Stretch !Important;')
+	})
+
+	test('other sizing fallbacks are unchanged', () => {
+		['width', 'height'].forEach(property => {
+			expect(prefix(`${property}:stretch;`, property.length)).to.equal([
+				`${property}:-webkit-fill-available;`, `${property}:-moz-available;`, `${property}:fill-available;`, `${property}:stretch;`
+			].join(''))
+		})
+		expect(prefix('block-size:fill-available;', 10)).to.equal('block-size:-webkit-fill-available;block-size:-moz-available;block-size:fill-available;')
+		expect(prefix('block-size:fit-content;', 10)).to.equal('block-size:-webkit-fit-content;block-size:-moz-fit-content;block-size:fit-content;')
+		expect(prefix('block-size:var(--stretch);', 10)).to.equal('block-size:var(--stretch);')
+	})
+
 	test('zoom', () => {
 		expect(prefix(`min-zoom:0;`, 8)).to.equal([`min-zoom:0;`].join(''))
 	})
