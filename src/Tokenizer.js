@@ -1,4 +1,4 @@
-import {from, trim, charat, strlen, substr, append, assign} from './Utility.js'
+import {from, trim, strlen, substr, append, assign} from './Utility.js'
 
 export var line = 1
 export var column = 1
@@ -51,7 +51,7 @@ export function char () {
  * @return {number}
  */
 export function prev () {
-	character = position > 0 ? charat(characters, --position) : 0
+	character = position > 0 ? characters.charCodeAt(--position) | 0 : 0
 
 	if (column--, character === 10)
 		column = 1, line--
@@ -63,7 +63,7 @@ export function prev () {
  * @return {number}
  */
 export function next () {
-	character = position < length ? charat(characters, position++) : 0
+	character = position < length ? characters.charCodeAt(position++) | 0 : 0
 
 	if (column++, character === 10)
 		column = 1, line++
@@ -75,7 +75,7 @@ export function next () {
  * @return {number}
  */
 export function peek () {
-	return charat(characters, position)
+	return characters.charCodeAt(position) | 0
 }
 
 /**
