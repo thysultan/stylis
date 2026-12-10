@@ -41,7 +41,10 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 	var characters = type
 
 	while (scanning)
-		switch (previous = character, character = next()) {
+		// fast path
+		if (previous = character, character = next(), (character | 32) > 96 && (character | 32) < 123)
+			characters += from(character)
+		else switch (character) {
 			// (
 			case 40:
 				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
