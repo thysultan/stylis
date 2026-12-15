@@ -67,7 +67,9 @@ export function indexof (value, search) {
  * @return {number}
  */
 export function charat (value, index) {
-	return value.charCodeAt(index) | 0
+	index = Math.trunc(index) || 0
+
+	return index < 0 || index >= value.length ? 0 : value.charCodeAt(index)
 }
 
 /**

@@ -81,7 +81,13 @@ export function namespace (element) {
 	switch (element.type) {
 		case RULESET:
 			element.props = element.props.map(function (value) {
-				return combine(tokenize(value), function (value, index, children) {
+				var tokens = tokenize(value)
+				var length = sizeof(tokens)
+
+				if (length > 1 && tokens[length - 1] === 'global' && tokens[length - 2] === ':')
+					return value
+
+				return combine(tokens, function (value, index, children) {
 					switch (charat(value, 0)) {
 						// \f
 						case 12:
@@ -91,7 +97,7 @@ export function namespace (element) {
 							return value
 						// :
 						case 58:
-							if (children[++index] === 'global')
+							if (++index < length && children[index] === 'global')
 								children[index] = '', children[++index] = '\f' + substr(children[index], index = 1, -1)
 						// \s
 						case 32:
@@ -99,8 +105,8 @@ export function namespace (element) {
 						default:
 							switch (index) {
 								case 0: element = value
-									return sizeof(children) > 1 ? '' : value
-								case index = sizeof(children) - 1: case 2:
+									return length > 1 ? '' : value
+								case index = length - 1: case 2:
 									return index === 2 ? value + element + element : value + element
 								default:
 									return value
