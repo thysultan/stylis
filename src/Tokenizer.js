@@ -8,8 +8,8 @@ export var position = 0
 export var character = 0
 export var characters = ''
 
-// Letters, digits and # % - . _ mean nothing to the parser on their own.
-var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%.-]/.test(from(index)) })
+// Letters, digits and # % * - . _ mean nothing to the parser on their own.
+var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%*.-]/.test(from(index)) })
 
 /**
  * @param {string} value
@@ -135,12 +135,12 @@ export function words (index) {
 }
 
 /**
- * Reads a whole declaration when it is written the way the parser would copy it anyway, so the
- * property and value can be sliced from the source instead of being rebuilt piece by piece.
- * That is a run of plain characters, a colon, optional spaces, then plain words separated by
- * single spaces or held in parentheses, and a semicolon. A word may also be a quoted string
- * without escapes or line breaks. Outside parentheses ! * + and , may join words as long as
- * no space follows, because the parser would drop that space. Any other shape returns null
+ * Reads a whole declaration when its text is already what the parser would produce, give or
+ * take spaces the parser drops, so the property and value can be sliced from the source instead
+ * of being rebuilt piece by piece. That is a run of plain characters, a colon, then plain words,
+ * quoted strings without escapes or line breaks, and parentheses, separated by single spaces or
+ * by ! + and , and closed by a semicolon. Spaces after the colon and around ! + , and the
+ * semicolon are left out, as the parser would leave them out. Any other shape returns null
  * without moving, which leaves the declaration to the parser.
  * @param {object} root
  * @param {object?} parent
@@ -151,6 +151,7 @@ export function declare (root, parent, siblings) {
 	var begin = position - 1
 	var index = position
 	var depth = 0
+	var children = ''
 
 	// A class or id selector with a pseudo-class would otherwise be scanned up to its brace.
 	if (character === 46 || character === 35)
@@ -167,8 +168,12 @@ export function declare (root, parent, siblings) {
 			switch (character) {
 				// \s
 				case 32:
-					if (index === start) start++
-					else if (!depth && !word(look(index + 1)) && token(look(index + 1)) !== 2) return null
+					if (depth) break
+					if (index > start)
+						if (token(character = look(index + 1)) === 4) children += slice(start, index)
+						else if (word(character) || token(character) === 2) break
+						else return null
+					start = index + 1
 					break
 				// " '
 				case 34: case 39:
@@ -181,14 +186,15 @@ export function declare (root, parent, siblings) {
 				// )
 				case 41: if (depth--) break
 					return null
-				// ! * + ,
-				case 33: case 42: case 43: case 44: if (depth || look(index + 1) !== 32) break
-					return null
+				// ! + ,
+				case 33: case 43: case 44:
+					if (!depth && look(index + 1) === 32) children += slice(start, ++index), start = index + 1
+					break
 				// ;
 				case 59:
-					if (depth || index === start) return null
+					if (depth || !strlen(children += slice(start, index))) return null
 					column += ++index - position, position = index
-					return append(node(start - colon > 1 ? slice(begin, colon + 1) + slice(start, index) : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), slice(start, index - 1), colon - begin, siblings), siblings)
+					return append(node(strlen(children) + colon + 2 < index ? slice(begin, colon + 1) + children + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), children, colon - begin, siblings), siblings)
 				default:
 					return null
 			}
