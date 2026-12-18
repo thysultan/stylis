@@ -150,6 +150,10 @@ export function declare (root, parent, siblings) {
 	var index = position
 	var depth = 0
 
+	// A class or id selector with a pseudo-class would otherwise be scanned up to its brace.
+	if (character === 46 || character === 35)
+		return null
+
 	while (word(look(index)))
 		index++
 
