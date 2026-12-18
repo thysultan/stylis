@@ -88,8 +88,10 @@ export function peek () {
  */
 function look (index) {
 	// Every scan reads through this one call, so a single read past the end would move all of them
-	// onto the slower path V8 keeps for out-of-bounds access.
-	return index < length ? characters.charCodeAt(index) | 0 : 0
+	// onto the slower path V8 keeps for out-of-bounds access. The bound is the string's own length
+	// because charCodeAt loads that for its own check anyway, while the cached length is a variable
+	// that V8 has to load again and check to be a number on every read.
+	return index < characters.length ? characters.charCodeAt(index) | 0 : 0
 }
 
 /**
