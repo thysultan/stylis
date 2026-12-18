@@ -1,3 +1,4 @@
+import {DECLARATION} from './Enum.js'
 import {from, trim, strlen, substr, append, assign} from './Utility.js'
 
 export var line = 1
@@ -78,7 +79,17 @@ export function next () {
  * @return {number}
  */
 export function peek () {
-	return position < length ? characters.charCodeAt(position) | 0 : 0
+	return look(position)
+}
+
+/**
+ * @param {number} index
+ * @return {number}
+ */
+function look (index) {
+	// Every scan reads through this one call, so a single read past the end would move all of them
+	// onto the slower path V8 keeps for out-of-bounds access.
+	return index < length ? characters.charCodeAt(index) | 0 : 0
 }
 
 /**
@@ -112,13 +123,62 @@ export function word (type) {
 export function words (index) {
 	var end = position
 
-	while (end < length && word(characters.charCodeAt(end)))
+	while (word(look(end)))
 		end++
 
 	// A run never holds a line break, so the cursor moves once for all of it.
 	column += end - position, character = characters.charCodeAt((position = end) - 1)
 
 	return slice(index, end)
+}
+
+/**
+ * Reads a whole declaration when it is written the way the parser would copy it anyway, so the
+ * property and value can be sliced from the source instead of being rebuilt piece by piece.
+ * That is a run of plain characters, a colon, optional spaces, then plain words separated by
+ * single spaces or held in parentheses, and a semicolon. Any other shape returns null without
+ * moving, which leaves the declaration to the parser.
+ * @param {object} root
+ * @param {object?} parent
+ * @param {object[]} siblings
+ * @return {object?}
+ */
+export function declare (root, parent, siblings) {
+	var begin = position - 1
+	var index = position
+	var depth = 0
+
+	while (word(look(index)))
+		index++
+
+	if (look(index) !== 58)
+		return null
+
+	for (var colon = index, start = ++index; ; index++)
+		if (!word(character = look(index)))
+			switch (character) {
+				// \s
+				case 32:
+					if (index === start) start++
+					else if (!depth && !word(look(index + 1)) && look(index + 1) !== 40) return null
+					break
+				// (
+				case 40: depth++
+					break
+				// )
+				case 41: if (depth--) break
+					return null
+				// * + ,
+				case 42: case 43: case 44: if (depth) break
+					return null
+				// ;
+				case 59:
+					if (depth || index === start) return null
+					column += ++index - position, position = index
+					return append(node(start - colon > 1 ? slice(begin, colon + 1) + slice(start, index) : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), slice(start, index - 1), colon - begin, siblings), siblings)
+				default:
+					return null
+			}
 }
 
 /**
