@@ -70,13 +70,13 @@ export function prefix (value, length, children) {
 			return WEBKIT + 'box-' + replace(value, '-grow', '') + WEBKIT + value + MS + replace(value, 'grow', 'positive') + value
 		// transition
 		case 4554:
-			return WEBKIT + replace(value, /([^-])(transform)/g, '$1' + WEBKIT + '$2') + value
+			return WEBKIT + (~indexof(value, 'transform') ? replace(value, /([^-])(transform)/g, '$1' + WEBKIT + '$2') : value) + value
 		// cursor
 		case 6187:
-			return replace(replace(replace(value, /(zoom-|grab)/, WEBKIT + '$1'), /(image-set)/, WEBKIT + '$1'), value, '') + value
+			return match(value, /zoom-|grab|image-set/) ? replace(replace(replace(value, /(zoom-|grab)/, WEBKIT + '$1'), /(image-set)/, WEBKIT + '$1'), value, '') + value : value
 		// background, background-image
 		case 5495: case 3959:
-			return replace(value, /(image-set\([^]*)/, WEBKIT + '$1' + '$`$1')
+			return ~indexof(value, 'image-set(') ? replace(value, /(image-set\([^]*)/, WEBKIT + '$1' + '$`$1') : value
 		// justify-content
 		case 4968:
 			return replace(replace(value, /(.+:)(flex-)?(.*)/, WEBKIT + 'box-pack:$3' + MS + 'flex-pack:$3'), /space-between/, 'justify') + WEBKIT + value + value
