@@ -42,7 +42,8 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 
 	while (scanning)
 		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
-			character = char()
+			// A declaration closed by } instead of ; ends the block as well.
+			scanning = 125 - (character = char())
 		// A hyphen may continue a run but not start one, which keeps the check for -- below.
 		else if (character != 45 && word(character))
 			// Preserve the last consumed character for the next iteration.

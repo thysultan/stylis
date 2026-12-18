@@ -139,9 +139,10 @@ export function words (index) {
  * take spaces the parser drops, so the property and value can be sliced from the source instead
  * of being rebuilt piece by piece. That is a run of plain characters, a colon, then plain words,
  * quoted strings without escapes or line breaks, and parentheses, separated by single spaces or
- * by ! + and , and closed by a semicolon. Spaces after the colon and around ! + , and the
- * semicolon are left out, as the parser would leave them out. Any other shape returns null
- * without moving, which leaves the declaration to the parser.
+ * by ! + and , and closed by a semicolon or by the brace that ends the block. Spaces after the
+ * colon, around ! + , and before the closing character are left out, as the parser would leave
+ * them out. Any other shape returns null without moving, which leaves the declaration to the
+ * parser.
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
@@ -190,11 +191,11 @@ export function declare (root, parent, siblings) {
 				case 33: case 43: case 44:
 					if (!depth && look(index + 1) === 32) children += slice(start, ++index), start = index + 1
 					break
-				// ;
-				case 59:
+				// ; }
+				case 59: case 125:
 					if (depth || !strlen(children += slice(start, index))) return null
 					column += ++index - position, position = index
-					return append(node(strlen(children) + colon + 2 < index ? slice(begin, colon + 1) + children + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), children, colon - begin, siblings), siblings)
+					return append(node(character > 59 || strlen(children) + colon + 2 < index ? slice(begin, colon + 1) + children + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), children, colon - begin, siblings), siblings)
 				default:
 					return null
 			}
