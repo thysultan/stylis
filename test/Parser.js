@@ -1347,4 +1347,12 @@ describe('Parser', () => {
       `)
     ).to.equal(`@layer framework{@keyframes slide-left{from{margin-left:0;}to{margin-left:-100%;}}}`);
   });
+
+  test('uppercase and mixed-case at-rule names', () => {
+    expect(stylis(`@MEDIA (min-width:1px){color:red;}`)).to.equal(`@MEDIA (min-width:1px){.user{color:red;}}`)
+    expect(stylis(`@MeDiA (min-width:1px){&:hover{color:red;}}`)).to.equal(`@MeDiA (min-width:1px){.user:hover{color:red;}}`)
+    expect(stylis(`@Supports (display:grid){color:red;}`)).to.equal(`@Supports (display:grid){.user{color:red;}}`)
+    expect(stylis(`@LAYER x{color:red;}`)).to.equal(`@LAYER x{.user{color:red;}}`)
+    expect(stylis(`@CONTAINER (min-width:1px){color:red;}`)).to.equal(`@CONTAINER (min-width:1px){.user{color:red;}}`)
+  });
 })

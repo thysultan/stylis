@@ -108,10 +108,10 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 								switch (atrule) {
 									// c(ontainer)
 									case 99:
-										if (charat(characters, 3) === 110) break
+										if ((charat(characters, 3) | 32) === 110) break
 									// l(ayer)
 									case 108:
-										if (charat(characters, 2) === 97) break
+										if ((charat(characters, 2) | 32) === 97) break
 									default:
 										offset = 0
 									// d(ocument) m(edia) s(upports)
@@ -150,7 +150,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 						if (peek() === 45)
 							characters += delimit(next())
 
-						atrule = peek(), offset = length = strlen(type = characters += identifier(caret())), character++
+						atrule = peek() | 32, offset = length = strlen(type = characters += identifier(caret())), character++
 						break
 					// -
 					case 45:
