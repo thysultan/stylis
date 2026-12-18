@@ -75,7 +75,7 @@ export function next () {
  * @return {number}
  */
 export function peek () {
-	return characters.charCodeAt(position) | 0
+	return position < length ? characters.charCodeAt(position) | 0 : 0
 }
 
 /**
