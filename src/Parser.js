@@ -41,13 +41,13 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 	var characters = type
 
 	while (scanning)
-		// A hyphen may continue a run but not start one, which keeps the check for -- below.
-		if (previous = character, character = next(), character != 45 && word(character)) {
-			if (parens || strlen(characters) || !declare(caret() - 1, rule, parent, declarations))
-				characters += words(caret() - 1)
-			// Preserve the last consumed character for the next iteration.
+		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
 			character = char()
-		} else switch (character) {
+		// A hyphen may continue a run but not start one, which keeps the check for -- below.
+		else if (character != 45 && word(character))
+			// Preserve the last consumed character for the next iteration.
+			characters += words(caret() - 1), character = char()
+		else switch (character) {
 			// (
 			case 40:
 				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
@@ -161,8 +161,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 					// -
 					case 45:
 						if (previous === 45 && strlen(characters) == 2)
-							if (parens || !declare(caret() - 2, rule, parent, declarations)) variable = 0
-							else characters = '', character = char()
+							variable = 0
 				}
 		}
 

@@ -140,13 +140,13 @@ export function words (index) {
  * That is a run of plain characters, a colon, optional spaces, then plain words separated by
  * single spaces or held in parentheses, and a semicolon. Any other shape returns null without
  * moving, which leaves the declaration to the parser.
- * @param {number} begin
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
  * @return {object?}
  */
-export function declare (begin, root, parent, siblings) {
+export function declare (root, parent, siblings) {
+	var begin = position - 1
 	var index = position
 	var depth = 0
 
