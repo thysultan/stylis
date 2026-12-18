@@ -138,8 +138,9 @@ export function words (index) {
  * Reads a whole declaration when it is written the way the parser would copy it anyway, so the
  * property and value can be sliced from the source instead of being rebuilt piece by piece.
  * That is a run of plain characters, a colon, optional spaces, then plain words separated by
- * single spaces or held in parentheses, and a semicolon. Any other shape returns null without
- * moving, which leaves the declaration to the parser.
+ * single spaces or held in parentheses, and a semicolon. Outside parentheses ! * + and , may
+ * join words as long as no space follows, because the parser would drop that space. Any other
+ * shape returns null without moving, which leaves the declaration to the parser.
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
@@ -174,8 +175,8 @@ export function declare (root, parent, siblings) {
 				// )
 				case 41: if (depth--) break
 					return null
-				// * + ,
-				case 42: case 43: case 44: if (depth) break
+				// ! * + ,
+				case 33: case 42: case 43: case 44: if (depth || look(index + 1) !== 32) break
 					return null
 				// ;
 				case 59:
