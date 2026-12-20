@@ -2,8 +2,12 @@ name: main
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
+    name: build
     runs-on: ubuntu-latest
     steps:
     - name: checkout
@@ -12,11 +16,13 @@ jobs:
         persist-credentials: false
     - name: setup pnpm
       uses: pnpm/action-setup@v6.1.1
+      with:
+        cache: true
     - name: setup node
       uses: actions/setup-node@v7.2.0
       with:
         node-version-file: .node-version
-        cache: pnpm
+        package-manager-cache: false
     - name: test
       run: |
         pnpm install --frozen-lockfile
@@ -26,3 +32,28 @@ jobs:
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         file: ./coverage/lcov.info
+  lint-workflows:
+    name: lint workflows
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # only required in private repos
+      security-events: write # allow writing security events
+    steps:
+    - name: checkout
+      uses: actions/checkout@v7.0.1
+      with:
+        persist-credentials: false
+    # Check every workflow for lockfile coverage and entries for removed dependencies.
+    - name: verify workflow lockfile
+      run: |
+        gh extension install github/gh-actions-lock --pin v0.5.0
+        gh actions-lock --verify
+      env:
+        GH_TOKEN: ${{ github.token }}
+    - name: zizmor
+      uses: zizmorcore/zizmor-action@v0.8.1
+      with:
+        persona: pedantic
+        annotations: true
+        advanced-security: false
