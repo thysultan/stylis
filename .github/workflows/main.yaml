@@ -1,24 +1,28 @@
 name: main
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [11.4.0]
     steps:
     - name: checkout
-      uses: actions/checkout@v3
-    - name: setup ${{ matrix.node-version }}
-      uses: actions/setup-node@v3
+      uses: actions/checkout@v7.0.1
       with:
-        node-version: ${{ matrix.node-version }}
+        persist-credentials: false
+    - name: setup pnpm
+      uses: pnpm/action-setup@v6.1.1
+    - name: setup node
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: .node-version
+        cache: pnpm
     - name: test
       run: |
-        npm install
-        npm test
+        pnpm install --frozen-lockfile
+        pnpm test
     - name: report
-      uses: coverallsapp/github-action@v2
+      uses: coverallsapp/github-action@v2.3.8
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
         file: ./coverage/lcov.info
