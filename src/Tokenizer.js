@@ -51,7 +51,7 @@ export function char () {
  * @return {number}
  */
 export function prev () {
-	character = position > 0 ? characters.charCodeAt(--position) | 0 : 0
+	character = position > 0 ? characters.charCodeAt(--position) : 0
 
 	if (column--, character === 10)
 		column = 1, line--
@@ -63,7 +63,7 @@ export function prev () {
  * @return {number}
  */
 export function next () {
-	character = position < length ? characters.charCodeAt(position++) | 0 : 0
+	character = position < length ? characters.charCodeAt(position++) : 0
 
 	if (column++, character === 10)
 		column = 1, line++
