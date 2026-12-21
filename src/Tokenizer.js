@@ -1,3 +1,4 @@
+import {DECLARATION} from './Enum.js'
 import {from, trim, strlen, substr, append, assign} from './Utility.js'
 
 export var line = 1
@@ -7,8 +8,8 @@ export var position = 0
 export var character = 0
 export var characters = ''
 
-// 0-9 A-Z a-z # % - . _ plain characters
-var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%.-]/.test(from(index)) })
+// 0-9 A-Z a-z # % * - . _ plain characters
+var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%*.-]/.test(from(index)) })
 
 /**
  * @param {string} value
@@ -119,6 +120,73 @@ export function words (index) {
 	column += end - position, character = characters.charCodeAt((position = end) - 1)
 
 	return slice(index, end)
+}
+
+/**
+ * @param {number} index
+ * @return {number}
+ */
+function look (index) {
+	return characters.charCodeAt(index) | 0
+}
+
+/**
+ * @param {object} root
+ * @param {object?} parent
+ * @param {object[]} siblings
+ * @return {object?}
+ */
+export function declare (root, parent, siblings) {
+	var begin = position - 1
+	var index = position
+	var depth = 0
+	var value = ''
+
+	// class and id selectors
+	if (character === 46 || character === 35)
+		return null
+
+	while (word(look(index)))
+		index++
+
+	if (look(index) !== 58)
+		return null
+
+	for (var colon = index, start = ++index, type = 0; ; index++)
+		if (!word(type = look(index)))
+			switch (type) {
+				// \s
+				case 32:
+					if (depth) break
+					if (index > start)
+						if (token(type = look(index + 1)) === 4) value += slice(start, index)
+						else if (word(type) || token(type) === 2) break
+						else return null
+					start = index + 1
+					break
+				// " '
+				case 34: case 39:
+					for (var quote = type; (type = look(++index)) !== quote;)
+						if (!type || type === 10 || type === 92) return null
+					break
+				// (
+				case 40: depth++
+					break
+				// )
+				case 41: if (depth--) break
+					return null
+				// ! + ,
+				case 33: case 43: case 44:
+					if (!depth && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
+					break
+				// ; }
+				case 59: case 125:
+					if (depth || !strlen(value += slice(start, index))) return null
+					column += ++index - position, position = index, character = type
+					return append(node(type > 59 || strlen(value) + colon + 2 < index ? slice(begin, colon + 1) + value + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), value, colon - begin, siblings), siblings)
+				default:
+					return null
+			}
 }
 
 /**
