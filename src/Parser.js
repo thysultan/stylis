@@ -45,6 +45,16 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 		if (previous = character, character = next(), ((character | 32) - 97 >>> 0) < 26 || (character - 48 >>> 0) < 10)
 			characters += from(character)
 		else switch (character) {
+			// :
+			case 58:
+				length = strlen(characters += ':'), property = previous
+				break
+			// -
+			case 45:
+				characters += '-'
+				if (previous === 45 && variable === 1 && strlen(characters) == 2)
+					variable = 0
+				break
 			// (
 			case 40:
 				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
@@ -127,9 +137,6 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 
 				index = offset = property = 0, variable = ampersand = 1, type = characters = '', length = pseudo
 				break
-			// :
-			case 58:
-				length = 1 + strlen(characters), property = previous
 			default:
 				if (variable < 1)
 					if (character == 123)
@@ -155,10 +162,6 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 
 						atrule = peek(), offset = length = strlen(type = characters += identifier(caret())), character++
 						break
-					// -
-					case 45:
-						if (previous === 45 && strlen(characters) == 2)
-							variable = 0
 				}
 		}
 
