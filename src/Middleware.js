@@ -40,6 +40,8 @@ export function rulesheet (callback) {
  * @param {function} callback
  */
 export function prefixer (element, index, children, callback) {
+	var serializer = callback
+
 	if (element.length > -1)
 		if (!element.return)
 			switch (element.type) {
@@ -53,12 +55,20 @@ export function prefixer (element, index, children, callback) {
 							switch (match(value, callback = /(::plac\w+|:read-\w+)/)) {
 								// :read-(only|write)
 								case ':read-only': case ':read-write':
+									if (element.siblings === void 0)
+										return serialize([copy(element, {props: [replace(value, /:(read-\w+)/, ':' + MOZ + '$1')]})], serializer)
 									lift(copy(element, {props: [replace(value, /:(read-\w+)/, ':' + MOZ + '$1')]}))
 									lift(copy(element, {props: [value]}))
 									assign(element, {props: filter(children, callback)})
 									break
 								// :placeholder
 								case '::placeholder':
+									if (element.siblings === void 0)
+										return serialize([
+											copy(element, {props: [replace(value, /:(plac\w+)/, ':' + WEBKIT + 'input-$1')]}),
+											copy(element, {props: [replace(value, /:(plac\w+)/, ':' + MOZ + '$1')]}),
+											copy(element, {props: [replace(value, /:(plac\w+)/, MS + 'input-$1')]}),
+										], serializer)
 									lift(copy(element, {props: [replace(value, /:(plac\w+)/, ':' + WEBKIT + 'input-$1')]}))
 									lift(copy(element, {props: [replace(value, /:(plac\w+)/, ':' + MOZ + '$1')]}))
 									lift(copy(element, {props: [replace(value, /:(plac\w+)/, MS + 'input-$1')]}))

@@ -117,4 +117,27 @@ describe('Middleware', () => {
       `:read-write{background-color:hotpink;}`,
     ].join(''))
   })
+
+  test('prefixer without sibling references', () => {
+    const stripSiblings = nodes => {
+      for (const node of nodes) {
+        delete node.siblings
+        if (node.children)
+          stripSiblings(node.children)
+      }
+      return nodes
+    }
+
+    expect(serialize(stripSiblings(compile(`.a::placeholder{color:red;}`)), middleware([prefixer, stringify]))).to.equal([
+      `.a::-webkit-input-placeholder{color:red;}`,
+      `.a::-moz-placeholder{color:red;}`,
+      `.a:-ms-input-placeholder{color:red;}`,
+      `.a::placeholder{color:red;}`,
+    ].join(''))
+
+    expect(serialize(stripSiblings(compile(`a:read-only{color:red;}`)), middleware([prefixer, stringify]))).to.equal([
+      `a:-moz-read-only{color:red;}`,
+      `a:read-only{color:red;}`,
+    ].join(''))
+  })
 })
