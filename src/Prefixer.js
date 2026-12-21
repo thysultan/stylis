@@ -90,7 +90,7 @@ export function prefix (value, length, children) {
 		// grid-(row|column)-start
 		case 4384: case 3616:
 			if (children && children.some(function (element, index) { return length = index, match(element.props, /grid-\w+-end/) })) {
-				return ~indexof(value + (children = children[length].value), 'span') ? value : (MS + replace(value, '-start', '') + value + (match(value, /:\d+[;!]/) && match(children, /:\d+[;!]/) ? MS + replace(value, /-start.+/, '-span:') + (+match(children, /\d+/) - +match(value, /\d+/)) + ';' : ''))
+				return ~indexof(value + (children = children[length].value), 'span') ? value : (MS + replace(value, '-start', '') + value + (match(value, /:\d+[;!]/) && match(children, /:\d+[;!]/) ? MS + replace(value, /start.+/, 'span:') + (match(children, /\d+/) - match(value, /\d+/)) + ';' : ''))
 			}
 			return MS + replace(value, '-start', '') + value
 		// grid-(row|column)-end

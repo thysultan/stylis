@@ -264,7 +264,6 @@ describe('Prefixer', () => {
 		expect(serialize(compile(`.test{grid-column-start:3;grid-column-end:5;}`), middleware([prefixer, stringify]))).to.equal([
 		  `.test{-ms-grid-column:3;grid-column-start:3;-ms-grid-column-span:2;grid-column-end:5;}`
 		].join(''))
-		// should not compute a span from non-numerical or negative position values
 		expect(serialize(compile(`.test{grid-row-start:1;grid-row-end:auto;}`), middleware([prefixer, stringify]))).to.equal([
 		  `.test{-ms-grid-row:1;grid-row-start:1;grid-row-end:auto;}`
 		].join(''))
