@@ -1,5 +1,5 @@
 import {join} from 'path'
-import {terser} from 'rollup-plugin-terser'
+import terser from '@rollup/plugin-terser'
 import size from 'rollup-plugin-size'
 
 const emitPackageScopeFile = (type) => {
