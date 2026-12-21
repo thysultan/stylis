@@ -7,6 +7,9 @@ export var position = 0
 export var character = 0
 export var characters = ''
 
+// 0-9 A-Z a-z # % - . _ plain characters
+var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%.-]/.test(from(index)) })
+
 /**
  * @param {string} value
  * @param {object | null} root
@@ -92,6 +95,30 @@ export function caret () {
  */
 export function slice (begin, end) {
 	return substr(characters, begin, end)
+}
+
+/**
+ * @param {number} type
+ * @return {number}
+ */
+export function word (type) {
+	return type < 128 ? plain[type] : 0
+}
+
+/**
+ * @param {number} index
+ * @return {string}
+ */
+export function words (index) {
+	var end = position
+
+	while (end < length && word(characters.charCodeAt(end)))
+		end++
+
+	// runs never span lines
+	column += end - position, character = characters.charCodeAt((position = end) - 1)
+
+	return slice(index, end)
 }
 
 /**
