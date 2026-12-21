@@ -52,7 +52,7 @@ export function prefix (value, length, children) {
 			return WEBKIT + value + MS + 'flex-' + value + value
 		// align-items
 		case 5187:
-			return WEBKIT + value + replace(value, /(\w+).+(:[^]+)/, WEBKIT + 'box-$1$2' + MS + 'flex-$1$2') + value
+			return WEBKIT + value + replace(value, /(\w+).+(:[^]+)/, function (_, a, b) { return WEBKIT + 'box-' + a + b + MS + 'flex-' + a + b }) + value
 		// align-self
 		case 5443:
 			return WEBKIT + value + MS + 'flex-item-' + replace(value, /flex-|-self/g, '') + (!match(value, /flex-|baseline/) ? MS + 'grid-row-' + replace(value, /flex-|-self/g, '') : '') + value
@@ -79,7 +79,7 @@ export function prefix (value, length, children) {
 			return replace(value, /(image-set\([^]*)/, WEBKIT + '$1' + '$`$1')
 		// justify-content
 		case 4968:
-			return replace(replace(value, /(.+:)(flex-)?(.*)/, WEBKIT + 'box-pack:$3' + MS + 'flex-pack:$3'), /space-between/, 'justify') + WEBKIT + value + value
+			return replace(replace(value, /(.+:)(flex-)?(.*)/, function (_, a, b, c) { return WEBKIT + 'box-pack:' + c + MS + 'flex-pack:' + c }), /space-between/, 'justify') + WEBKIT + value + value
 		// justify-self
 		case 4200:
 			if (!match(value, /flex-|baseline/)) return MS + 'grid-column-align' + substr(value, length) + value
@@ -133,7 +133,7 @@ export function prefix (value, length, children) {
 			switch (charat(value, charat(value, 14) === 45 ? 18 : 11)) {
 				// (inline-)?fle(x)
 				case 120:
-					return replace(value, /(.+:)([^;\s!]+)(;|(\s+)?!.+)?/, '$1' + WEBKIT + (charat(value, 14) === 45 ? 'inline-' : '') + 'box$3' + '$1' + WEBKIT + '$2$3' + '$1' + MS + '$2box$3') + value
+					return replace(value, /(.+:)([^;\s!]+)(;|(\s+)?!.+)?/, function (_, a, b, c) { return a + WEBKIT + (charat(value, 14) === 45 ? 'inline-' : '') + 'box' + (c = c || '') + a + WEBKIT + b + c + a + MS + b + 'box' + c }) + value
 				// (inline-)?gri(d)
 				case 100:
 					return replace(value, ':', ':' + MS) + value
