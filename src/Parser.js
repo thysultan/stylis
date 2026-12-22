@@ -1,6 +1,6 @@
 import {COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -41,8 +41,11 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 	var characters = type
 
 	while (scanning)
+		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
+			// declarations closed by } end the block
+			scanning = 125 - (character = char())
 		// plain character run, never starting with - to keep the -- check
-		if (previous = character, character = next(), character != 45 && word(character))
+		else if (character != 45 && word(character))
 			characters += words(caret() - 1), character = char()
 		else switch (character) {
 			// :
