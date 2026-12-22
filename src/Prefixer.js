@@ -113,7 +113,7 @@ export function prefix (value, length, children) {
 							break
 					// (f)ill-available, (f)it-content
 					case 102:
-						// -moz-available acts like auto on the block axis, so it goes first to let -webkit-fill-available win in Firefox
+						// -moz-available does not stretch the block axis, -webkit- has to follow it
 						return replace(value, /(.+:)(.+)-([^]+)/, '$1' + MOZ + (charat(value, length + 3) == 108 ? '$3' : '$2-$3') + '$1' + WEBKIT + '$2-$3') + value
 					// (s)tretch
 					case 115:
