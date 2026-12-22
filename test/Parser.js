@@ -15,16 +15,12 @@ describe('Parser', () => {
     ).to.equal(`.user{height:calc(\\))!important;}`)
   })
 
-  test('object replacement characters in long input', () => {
-    const content = '\ufffc\ufffc' + 'a'.repeat(100) + '\ufffc\ufffc\ufffc' + 'b'.repeat(100) + '\ufffc\ufffc'
+  test('special characters in long input', () => {
+    const replacement = '\ufffc\ufffc' + 'a'.repeat(100) + '\ufffc\ufffc\ufffc' + 'b'.repeat(100) + '\ufffc\ufffc'
+    const noncharacter = '\uffff\uffff' + 'a'.repeat(100) + '\uffff\uffff\uffff' + 'b'.repeat(100) + '\uffff\uffff'
 
-    expect(stylis(`content:"${content}";color:red;`)).to.equal(`.user{content:"${content}";color:red;}`)
-  })
-
-  test('noncharacters in long input', () => {
-    const content = '\uffff\uffff' + 'a'.repeat(100) + '\uffff\uffff\uffff' + 'b'.repeat(100) + '\uffff\uffff'
-
-    expect(stylis(`content:"${content}";color:red;`)).to.equal(`.user{content:"${content}";color:red;}`)
+    expect(stylis(`content:"${replacement}";color:red;`)).to.equal(`.user{content:"${replacement}";color:red;}`)
+    expect(stylis(`content:"${noncharacter}";color:red;`)).to.equal(`.user{content:"${noncharacter}";color:red;}`)
   })
 
   test('calc', () => {
