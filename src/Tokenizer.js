@@ -154,19 +154,20 @@ export function declare (root, parent, siblings) {
 	var begin = position - 1
 	var index = position
 	var depth = 0
+	var type = 0
 	var value = ''
 
 	// class and id selectors
 	if (character === 46 || character === 35)
 		return null
 
-	while (word(look(index)))
+	while (word(type = look(index)))
 		index++
 
-	if (look(index) !== 58)
+	if (type !== 58)
 		return null
 
-	for (var colon = index, start = ++index, type = 0; ; index++)
+	for (var colon = index, start = ++index; ; index++)
 		if (!word(type = look(index)))
 			switch (type) {
 				// \s
