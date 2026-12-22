@@ -216,10 +216,7 @@ export function token (type) {
  * @return {any[]}
  */
 export function alloc (value) {
-	// V8 reads a concatenated string through a pointer to its flat text on every access.
-	// Splitting and joining on a separator it doesn't contain returns that flat text itself.
-	// Two characters outside Latin-1 are the quickest to search for. They can't be \uffff,
-	// since Chrome rejects extension scripts that contain it.
+	// unwrap concatenated strings to the flat text V8 reads faster, Chrome extensions reject \uffff
 	if (strlen(value) > 99)
 		value = value.split('\ufffc\ufffc').join('\ufffc\ufffc')
 

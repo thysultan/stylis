@@ -21,6 +21,12 @@ describe('Parser', () => {
     expect(stylis(`content:"${content}";color:red;`)).to.equal(`.user{content:"${content}";color:red;}`)
   })
 
+  test('noncharacters in long input', () => {
+    const content = '\uffff\uffff' + 'a'.repeat(100) + '\uffff\uffff\uffff' + 'b'.repeat(100) + '\uffff\uffff'
+
+    expect(stylis(`content:"${content}";color:red;`)).to.equal(`.user{content:"${content}";color:red;}`)
+  })
+
   test('calc', () => {
     expect(
       stylis(`
