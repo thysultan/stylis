@@ -113,7 +113,8 @@ export function prefix (value, length, children) {
 							break
 					// (f)ill-available, (f)it-content
 					case 102:
-						return replace(value, /(.+:)(.+)-([^]+)/, '$1' + WEBKIT + '$2-$3' + '$1' + MOZ + (charat(value, length + 3) == 108 ? '$3' : '$2-$3')) + value
+						// -moz-available does not stretch the block axis, -webkit- has to follow it
+						return replace(value, /(.+:)(.+)-([^]+)/, '$1' + MOZ + (charat(value, length + 3) == 108 ? '$3' : '$2-$3') + '$1' + WEBKIT + '$2-$3') + value
 					// (s)tretch
 					case 115:
 						return ~indexof(value, 'stretch') ? prefix(replace(value, 'stretch', 'fill-available'), length, children) + value : value
