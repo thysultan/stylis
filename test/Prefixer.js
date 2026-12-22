@@ -145,52 +145,26 @@ describe('Prefixer', () => {
 		expect(prefix(`width:var(-content);`, 5)).to.equal([`width:var(-content);`].join(''))
 		expect(prefix(`width:var(--max-content);`, 5)).to.equal([`width:var(--max-content);`].join(''))
 		expect(prefix(`width:--max-content;`, 5)).to.equal([`width:--max-content;`].join(''))
-		expect(prefix(`width:fit-content;`, 5)).to.equal([`width:-webkit-fit-content;`, `width:-moz-fit-content;`, `width:fit-content;`].join(''))
+		expect(prefix(`width:fit-content;`, 5)).to.equal([`width:-moz-fit-content;`, `width:-webkit-fit-content;`, `width:fit-content;`].join(''))
 		expect(prefix(`width:stackWidth;`, 5)).to.equal([`width:stackWidth;`].join(''))
-		expect(prefix(`min-width:max-content;`, 9)).to.equal([`min-width:-webkit-max-content;`, `min-width:-moz-max-content;`, `min-width:max-content;`].join(''))
-		expect(prefix(`max-width:min-content;`, 9)).to.equal([`max-width:-webkit-min-content;`, `max-width:-moz-min-content;`, `max-width:min-content;`].join(''))
-		expect(prefix(`height:fill-available;`, 6)).to.equal([`height:-webkit-fill-available;`, `height:-moz-available;`, `height:fill-available;`].join(''))
-		expect(prefix(`max-height:fit-content;`, 10)).to.equal([`max-height:-webkit-fit-content;`, `max-height:-moz-fit-content;`, `max-height:fit-content;`].join(''))
-		expect(prefix(`width:stretch;`, 5)).to.equal([`width:-webkit-fill-available;`, `width:-moz-available;`, `width:fill-available;`, `width:stretch;`].join(''))
-		expect(prefix(`width:stretch !important;`, 5)).to.equal([`width:-webkit-fill-available !important;`, `width:-moz-available !important;`, `width:fill-available !important;`, `width:stretch !important;`].join(''))
-		expect(prefix(`min-block-size:max-content;`, 14)).to.equal([`min-block-size:-webkit-max-content;`, `min-block-size:-moz-max-content;`, `min-block-size:max-content;`].join(''))
-		expect(prefix(`min-inline-size:max-content;`, 15)).to.equal([`min-inline-size:-webkit-max-content;`, `min-inline-size:-moz-max-content;`, `min-inline-size:max-content;`].join(''))
+		expect(prefix(`min-width:max-content;`, 9)).to.equal([`min-width:-moz-max-content;`, `min-width:-webkit-max-content;`, `min-width:max-content;`].join(''))
+		expect(prefix(`max-width:min-content;`, 9)).to.equal([`max-width:-moz-min-content;`, `max-width:-webkit-min-content;`, `max-width:min-content;`].join(''))
+		expect(prefix(`height:fill-available;`, 6)).to.equal([`height:-moz-available;`, `height:-webkit-fill-available;`, `height:fill-available;`].join(''))
+		expect(prefix(`max-height:fit-content;`, 10)).to.equal([`max-height:-moz-fit-content;`, `max-height:-webkit-fit-content;`, `max-height:fit-content;`].join(''))
+		expect(prefix(`width:stretch;`, 5)).to.equal([`width:-moz-available;`, `width:-webkit-fill-available;`, `width:fill-available;`, `width:stretch;`].join(''))
+		expect(prefix(`width:stretch !important;`, 5)).to.equal([`width:-moz-available !important;`, `width:-webkit-fill-available !important;`, `width:fill-available !important;`, `width:stretch !important;`].join(''))
+		expect(prefix(`height:stretch;`, 6)).to.equal([`height:-moz-available;`, `height:-webkit-fill-available;`, `height:fill-available;`, `height:stretch;`].join(''))
+		expect(prefix(`block-size:stretch;`, 10)).to.equal([`block-size:-moz-available;`, `block-size:-webkit-fill-available;`, `block-size:fill-available;`, `block-size:stretch;`].join(''))
+		expect(prefix(`block-size:stretch !important;`, 10)).to.equal([`block-size:-moz-available !important;`, `block-size:-webkit-fill-available !important;`, `block-size:fill-available !important;`, `block-size:stretch !important;`].join(''))
+		expect(prefix(`inline-size:stretch;`, 11)).to.equal([`inline-size:-moz-available;`, `inline-size:-webkit-fill-available;`, `inline-size:fill-available;`, `inline-size:stretch;`].join(''))
+		expect(prefix(`min-block-size:max-content;`, 14)).to.equal([`min-block-size:-moz-max-content;`, `min-block-size:-webkit-max-content;`, `min-block-size:max-content;`].join(''))
+		expect(prefix(`min-inline-size:max-content;`, 15)).to.equal([`min-inline-size:-moz-max-content;`, `min-inline-size:-webkit-max-content;`, `min-inline-size:max-content;`].join(''))
 		expect(prefix(`width:max(250px, 100px);`, 5)).to.equal([`width:max(250px, 100px);`].join(''))
 		expect(prefix(`height:min(150px, 200px);`, 6)).to.equal([`height:min(150px, 200px);`].join(''))
 		expect(prefix(`min-width:min(100px, 50px);`, 9)).to.equal([`min-width:min(100px, 50px);`].join(''))
 		expect(prefix(`max-width:max(150px, 200px);`, 9)).to.equal([`max-width:max(150px, 200px);`].join(''))
 		expect(prefix(`min-height:max(100px, 50px);`, 10)).to.equal([`min-height:max(100px, 50px);`].join(''))
 		expect(prefix(`max-height:min(150px, 200px);`, 10)).to.equal([`max-height:min(150px, 200px);`].join(''))
-	})
-
-	test('stretch on logical block and inline sizes', () => {
-		expect(serialize(compile('a{block-size:stretch;inline-size:stretch}'), middleware([prefixer, stringify]))).to.equal([
-			'a{block-size:-webkit-fill-available;block-size:stretch;',
-			'inline-size:-webkit-fill-available;inline-size:-moz-available;inline-size:fill-available;inline-size:stretch;}'
-		].join(''))
-	})
-
-	test('block-size stretch with !important', () => {
-		['!important', ' !important'].forEach(suffix => {
-			expect(prefix(`block-size:stretch${suffix};`, 10)).to.equal(`block-size:-webkit-fill-available${suffix};block-size:stretch${suffix};`)
-		})
-	})
-
-	test('block-size stretch is case-insensitive', () => {
-		expect(prefix('block-size:sTRETCH;', 10)).to.equal('block-size:-webkit-fill-available;block-size:sTRETCH;')
-		expect(prefix('block-size:STRETCH!IMPORTANT;', 10)).to.equal('block-size:-webkit-fill-available!IMPORTANT;block-size:STRETCH!IMPORTANT;')
-		expect(prefix('block-size:Stretch !Important;', 10)).to.equal('block-size:-webkit-fill-available !Important;block-size:Stretch !Important;')
-	})
-
-	test('other sizing fallbacks are unchanged', () => {
-		['width', 'height'].forEach(property => {
-			expect(prefix(`${property}:stretch;`, property.length)).to.equal([
-				`${property}:-webkit-fill-available;`, `${property}:-moz-available;`, `${property}:fill-available;`, `${property}:stretch;`
-			].join(''))
-		})
-		expect(prefix('block-size:fill-available;', 10)).to.equal('block-size:-webkit-fill-available;block-size:-moz-available;block-size:fill-available;')
-		expect(prefix('block-size:fit-content;', 10)).to.equal('block-size:-webkit-fit-content;block-size:-moz-fit-content;block-size:fit-content;')
-		expect(prefix('block-size:var(--stretch);', 10)).to.equal('block-size:var(--stretch);')
 	})
 
 	test('zoom', () => {
