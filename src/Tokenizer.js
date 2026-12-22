@@ -145,6 +145,29 @@ function look (index) {
 }
 
 /**
+ * Whitespace inside ( ) can be significant, as in calc(1px + 2px) or :is(.a .b),
+ * unless it follows ( or , or precedes ) or ,
+ *
+ * @param {number} before
+ * @param {number} after
+ * @return {boolean}
+ */
+function tight (before, after) {
+	return before === 40 || before === 44 || after === 41 || after === 44
+}
+
+/**
+ * Functions that end with l, such as url(...), keep their contents as written, except for hsl(...)
+ *
+ * @param {number} last
+ * @param {number} penultimate
+ * @return {boolean}
+ */
+export function verbatim (last, penultimate) {
+	return last === 108 && penultimate !== 115
+}
+
+/**
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
@@ -154,6 +177,7 @@ export function declare (root, parent, siblings) {
 	var begin = position - 1
 	var index = position
 	var depth = 0
+	var url = false
 	var type = 0
 	var value = ''
 
@@ -172,8 +196,11 @@ export function declare (root, parent, siblings) {
 			switch (type) {
 				// \s
 				case 32:
-					if (depth) break
-					if (index > start)
+					if (depth)
+						if (url || look(index + 1) === 32) return null
+						else if (tight(look(index - 1), look(index + 1))) value += slice(start, index)
+						else break
+					else if (index > start)
 						if (token(type = look(index + 1)) === 4) value += slice(start, index)
 						else if (word(type) || token(type) === 2) break
 						else return null
@@ -185,7 +212,7 @@ export function declare (root, parent, siblings) {
 						if (!type || type === 10 || type === 92) return null
 					break
 				// (
-				case 40: depth++
+				case 40: depth++, url = url || verbatim(look(index - 1), look(index - 2))
 					break
 				// )
 				case 41: if (depth--) break
@@ -256,10 +283,9 @@ export function whitespace (type, parens) {
 		else
 			break
 
-	// inside ( ) whitespace can be required, e.g. `calc(1px + 2px)` or `:is(.a .b)`, so it
-	// is only dropped next to 40 ( or 44 , before it and 41 ) or 44 , after it
 	if (parens > 0)
-		return type === 40 || type === 44 || character === 41 || character === 44 ? '' : ' '
+		// a comment between two runs leaves whitespace as the previous character
+		return token(type) === 5 || tight(type, character) ? '' : ' '
 
 	return token(type) > 2 || token(character) > 3 ? '' : ' '
 }

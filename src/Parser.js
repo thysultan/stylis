@@ -1,6 +1,6 @@
 import {COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, verbatim, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -56,8 +56,8 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				break
 			// (
 			case 40:
-				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
-				else characters += delimit(character)
+				if (!verbatim(previous, charat(characters, strlen(characters) - 2)) && charat(characters, length - 1) == 58) parens++, characters += '('
+				else characters += delimit(character), character = char()
 				break
 			// )
 			case 41:
@@ -69,9 +69,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				break
 			// \t \n \r \s
 			case 9: case 10: case 13: case 32:
-				// inside ( ) the emitted character is used instead of the consumed one, tokens
-				// such as url(...) are appended wholesale so `previous` does not reflect them
-				characters += whitespace(parens > 0 ? charat(characters, strlen(characters) - 1) : previous, parens)
+				characters += whitespace(previous, parens)
 				break
 			// \
 			case 92:
@@ -82,7 +80,9 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
+						// whitespace inside ( ) is handled as if the comment was not there
+						if (parens > 0) character = previous
+						else if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
 						break
 					default:
 						characters += '/'
