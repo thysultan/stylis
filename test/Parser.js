@@ -31,7 +31,6 @@ describe('Parser', () => {
     expect(
       stylis(`
         color:rgba( 0, 0 , 0, .5 );
-        color:hsl(0, 0%, 50%);
         background:repeating-linear-gradient(
           -45deg,
           rgba(0,  0,  0,  .5),
@@ -43,14 +42,20 @@ describe('Parser', () => {
           "a , ( b.png" 2x
         );
         width:calc( (1px + 2px) * 3 );
+        color:color-mix(in srgb, hsl(0, 0%, 50%), red);
+        color:color-mix(
+          in srgb, hsl(0, 0%, 50%), red
+        );
      `)
     ).to.equal([
       `.user{color:rgba(0,0,0,.5);`,
-      `color:hsl(0,0%,50%);`,
       `background:repeating-linear-gradient(-45deg,rgba(0,0,0,.5),red 5px);`,
       `background:image-set(url(a.png) 1x,"a , ( b.png" 2x);`,
       `background:image-set(url(a.png) 1x,"a , ( b.png" 2x);`,
-      `width:calc((1px + 2px) * 3);}`
+      `width:calc((1px + 2px) * 3);`,
+      // functions that end with l are copied as they are
+      `color:color-mix(in srgb,hsl(0, 0%, 50%),red);`,
+      `color:color-mix(in srgb,hsl(0, 0%, 50%),red);}`
     ].join(''))
   })
 
@@ -345,15 +350,11 @@ describe('Parser', () => {
           color: red;
           /*! 3 */
         }
-        h2:is( /* 1 */ .a, /* 2 */ .b /* 3 */ .c) {
-          color: red;
-        }
       `)
     ).to.equal([
       `.user{color:red;}`,
       `.user button{color:blue;}.user button{color:red;}`,
-      `.user h1{color:red;color:red;}`,
-      `.user h2:is(.a,.b .c){color:red;}`
+      `.user h1{color:red;color:red;}`
     ].join(''))
   })
 

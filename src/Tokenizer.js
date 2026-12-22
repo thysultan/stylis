@@ -145,29 +145,6 @@ function look (index) {
 }
 
 /**
- * Whitespace inside ( ) can be significant, as in calc(1px + 2px) or :is(.a .b),
- * unless it follows ( or , or precedes ) or ,
- *
- * @param {number} before
- * @param {number} after
- * @return {boolean}
- */
-function tight (before, after) {
-	return before === 40 || before === 44 || after === 41 || after === 44
-}
-
-/**
- * Functions that end with l, such as url(...), keep their contents as written, except for hsl(...)
- *
- * @param {number} last
- * @param {number} penultimate
- * @return {boolean}
- */
-export function verbatim (last, penultimate) {
-	return last === 108 && penultimate !== 115
-}
-
-/**
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
@@ -177,7 +154,7 @@ export function declare (root, parent, siblings) {
 	var begin = position - 1
 	var index = position
 	var depth = 0
-	var url = false
+	var raw = 0
 	var type = 0
 	var value = ''
 
@@ -196,11 +173,11 @@ export function declare (root, parent, siblings) {
 			switch (type) {
 				// \s
 				case 32:
+					// whitespace() collapses runs and trims next to ( or ) or before ,
 					if (depth)
-						if (url || look(index + 1) === 32) return null
-						else if (tight(look(index - 1), look(index + 1))) value += slice(start, index)
+						if ((type = look(index - 1)) === 32 || type === 40 || (type = look(index + 1)) === 41 || type === 44) return null
 						else break
-					else if (index > start)
+					if (index > start)
 						if (token(type = look(index + 1)) === 4) value += slice(start, index)
 						else if (word(type) || token(type) === 2) break
 						else return null
@@ -212,14 +189,17 @@ export function declare (root, parent, siblings) {
 						if (!type || type === 10 || type === 92) return null
 					break
 				// (
-				case 40: depth++, url = url || verbatim(look(index - 1), look(index - 2))
+				case 40: depth++
+					// parse() copies functions that end with l, which covers url(...)
+					if (!raw && look(index - 1) === 108) raw = depth
 					break
 				// )
-				case 41: if (depth--) break
+				case 41: if (raw === depth) raw = 0
+					if (depth--) break
 					return null
 				// ! + ,
 				case 33: case 43: case 44:
-					if (!depth && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
+					if ((!depth || type === 44 && !raw) && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
 					break
 				// ; }
 				case 59: case 125:
@@ -283,11 +263,8 @@ export function whitespace (type, parens) {
 		else
 			break
 
-	if (parens > 0)
-		// a comment between two runs leaves whitespace as the previous character
-		return token(type) === 5 || tight(type, character) ? '' : ' '
-
-	return token(type) > 2 || token(character) > 3 ? '' : ' '
+	// inside ( ) other spaces can be significant, as in calc(1px + 2px) or :is(.a .b)
+	return (parens > 0 ? type === 40 || type === 44 || character === 41 || character === 44 : token(type) > 2 || token(character) > 3) ? '' : ' '
 }
 
 /**

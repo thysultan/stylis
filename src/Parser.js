@@ -1,6 +1,6 @@
 import {COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, verbatim, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -56,8 +56,9 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				break
 			// (
 			case 40:
-				if (!verbatim(previous, charat(characters, strlen(characters) - 2)) && charat(characters, length - 1) == 58) parens++, characters += '('
-				else characters += delimit(character), character = char()
+				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
+				// leaves ) as the previous character
+				else characters += delimit(character++)
 				break
 			// )
 			case 41:
@@ -80,9 +81,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						// whitespace inside ( ) is handled as if the comment was not there
-						if (parens > 0) character = previous
-						else if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
+						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
 						break
 					default:
 						characters += '/'
