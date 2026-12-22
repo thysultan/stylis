@@ -24,7 +24,7 @@ export function serialize (children, callback) {
  */
 export function stringify (element, index, children, callback) {
 	switch (element.type) {
-		// an empty @layer block still sets the layer order, only the statement form ends with ;
+		// empty @layer blocks set the layer order
 		case LAYER: case KEYFRAMES: if (substr(element.value, -1) !== ';') return element.return = element.value + '{' + serialize(element.children, callback) + '}'
 		case IMPORT: case NAMESPACE: case DECLARATION: return element.return = element.return || element.value
 		case COMMENT: return ''

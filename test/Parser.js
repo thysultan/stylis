@@ -1298,6 +1298,36 @@ describe('Parser', () => {
       `)
     ).to.equal(`@layer theme,layout,utilities;`);
 
+    expect(stylis('', '@layer base')).to.equal(`@layer base{}`);
+
+    expect(
+      stylis(`
+        @layer base {}
+        .title { color: white; }
+      `)
+    ).to.equal([
+      `@layer base{}`,
+      `.user .title{color:white;}`
+    ].join(''));
+
+    expect(
+      stylis(`
+        @layer base {
+          .title {}
+        }
+      `)
+    ).to.equal(`@layer base{}`);
+
+    expect(
+      stylis(`
+        @media print {
+          @layer base {
+            @layer layout {}
+          }
+        }
+      `)
+    ).to.equal(`@media print{@layer base{@layer layout{}}}`);
+
     expect(
       stylis(`
         @media (min-width: 30em) {
@@ -1346,38 +1376,5 @@ describe('Parser', () => {
         }
       `)
     ).to.equal(`@layer framework{@keyframes slide-left{from{margin-left:0;}to{margin-left:-100%;}}}`);
-
-  });
-
-  test('cascade @layer: empty braces', () => {
-    // `@layer base {}` should be parsed as `@layer base{}`. 
-    expect(stylis('', '@layer base')).to.equal(`@layer base{}`);
-  });
-
-  test('cascade @layer: empty blocks keep the layer order', () => {
-    expect(
-      stylis(`
-        @layer base {}
-        .a { color:red; }
-      `)
-    ).to.equal(`@layer base{}.user .a{color:red;}`);
-
-    expect(
-      stylis(`
-        @layer base {
-          .a {}
-        }
-      `)
-    ).to.equal(`@layer base{}`);
-
-    expect(
-      stylis(`
-        @media print {
-          @layer base {
-            @layer layout {}
-          }
-        }
-      `)
-    ).to.equal(`@media print{@layer base{@layer layout{}}}`);
   });
 })
