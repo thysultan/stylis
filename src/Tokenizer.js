@@ -1,4 +1,5 @@
-import {from, trim, charat, strlen, substr, append, assign} from './Utility.js'
+import {DECLARATION} from './Enum.js'
+import {from, trim, strlen, append, assign} from './Utility.js'
 
 export var line = 1
 export var column = 1
@@ -6,6 +7,23 @@ export var length = 0
 export var position = 0
 export var character = 0
 export var characters = ''
+
+/*
+One digit per ASCII character code. The lower three bits hold the type returned by token(),
+the fourth bit (8) marks the plain characters accepted by word(). The digits come from:
+
+Array.from({length: 128}, function (_, code) {
+	var value = String.fromCharCode(code)
+	if (/[\w#%*.-]/.test(value)) return 8 // plain
+	if (/[\0\t\n\r ]/.test(value)) return 5 // whitespace
+	if (/[!+,/>@~;{}]/.test(value)) return 4 // isolate and breakpoint
+	if (/[:]/.test(value)) return 3 // accompanied
+	if (/["'([]/.test(value)) return 2 // opening delimit
+	if (/[)\]]/.test(value)) return 1 // closing delimit
+	return 0
+}).join('')
+*/
+var types = Uint8Array.from('50000000055005000000000000000000542808022184488488888888883400404888888888888888888888888882010808888888888888888888888888840440')
 
 /**
  * @param {string} value
@@ -51,7 +69,7 @@ export function char () {
  * @return {number}
  */
 export function prev () {
-	character = position > 0 ? charat(characters, --position) : 0
+	character = position > 0 ? characters.charCodeAt(--position) : 0
 
 	if (column--, character === 10)
 		column = 1, line--
@@ -63,7 +81,7 @@ export function prev () {
  * @return {number}
  */
 export function next () {
-	character = position < length ? charat(characters, position++) : 0
+	character = position < length ? characters.charCodeAt(position++) : 0
 
 	if (column++, character === 10)
 		column = 1, line++
@@ -75,7 +93,7 @@ export function next () {
  * @return {number}
  */
 export function peek () {
-	return charat(characters, position)
+	return characters.charCodeAt(position) | 0
 }
 
 /**
@@ -91,7 +109,99 @@ export function caret () {
  * @return {string}
  */
 export function slice (begin, end) {
-	return substr(characters, begin, end)
+	return characters.slice(begin, end)
+}
+
+/**
+ * @param {number} type
+ * @return {boolean}
+ */
+export function word (type) {
+	return types[type] > 7
+}
+
+/**
+ * @param {number} index
+ * @return {string}
+ */
+export function words (index) {
+	var end = position
+
+	while (end < length && word(characters.charCodeAt(end)))
+		end++
+
+	// runs never span lines
+	column += end - position, character = characters.charCodeAt((position = end) - 1)
+
+	return slice(index, end)
+}
+
+/**
+ * @param {number} index
+ * @return {number}
+ */
+function look (index) {
+	return characters.charCodeAt(index) | 0
+}
+
+/**
+ * @param {object} root
+ * @param {object?} parent
+ * @param {object[]} siblings
+ * @return {object?}
+ */
+export function declare (root, parent, siblings) {
+	var begin = position - 1
+	var index = position
+	var depth = 0
+	var type = 0
+	var value = ''
+
+	// class and id selectors
+	if (character === 46 || character === 35)
+		return null
+
+	while (word(type = look(index)))
+		index++
+
+	if (type !== 58)
+		return null
+
+	for (var colon = index, start = ++index; ; index++)
+		if (!word(type = look(index)))
+			switch (type) {
+				// \s
+				case 32:
+					if (depth) break
+					if (index > start)
+						if (token(type = look(index + 1)) === 4) value += slice(start, index)
+						else if (word(type) || token(type) === 2) break
+						else return null
+					start = index + 1
+					break
+				// " '
+				case 34: case 39:
+					for (var quote = type; (type = look(++index)) !== quote;)
+						if (!type || type === 10 || type === 92) return null
+					break
+				// (
+				case 40: depth++
+					break
+				// )
+				case 41: if (depth--) break
+					return null
+				// ! + ,
+				case 33: case 43: case 44:
+					if (!depth && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
+					break
+				// ; }
+				case 59: case 125:
+					if (depth || !strlen(value += slice(start, index))) return null
+					column += ++index - position, position = index, character = type
+					return append(node(type > 59 || strlen(value) + colon + 2 < index ? slice(begin, colon + 1) + value + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), value, colon - begin, siblings), siblings)
+				default:
+					return null
+			}
 }
 
 /**
@@ -99,27 +209,7 @@ export function slice (begin, end) {
  * @return {number}
  */
 export function token (type) {
-	switch (type) {
-		// \0 \t \n \r \s whitespace token
-		case 0: case 9: case 10: case 13: case 32:
-			return 5
-		// ! + , / > @ ~ isolate token
-		case 33: case 43: case 44: case 47: case 62: case 64: case 126:
-		// ; { } breakpoint token
-		case 59: case 123: case 125:
-			return 4
-		// : accompanied token
-		case 58:
-			return 3
-		// " ' ( [ opening delimit token
-		case 34: case 39: case 40: case 91:
-			return 2
-		// ) ] closing delimit token
-		case 41: case 93:
-			return 1
-	}
-
-	return 0
+	return types[type] & 7
 }
 
 /**

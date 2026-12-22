@@ -154,7 +154,27 @@ Nevertheless Stylis still supports the exotic forms highlighted in the spec, how
 
 ## Benchmark
 
-Stylis is at-least 2X faster than its predecesor.
+Stylis is more than 3.5× faster than its predecessor, Stylis 3.
+
+Run `pnpm bench` from a checkout. No build is needed.
+
+The suite measures parsing alone (`compile`), parsing and serialization (`stringify`), and parsing with vendor prefixing and serialization (`prefix + stringify`) on synthetic fixtures: a component with a hashed class name as CSS-in-JS libraries generate, nested selectors, responsive layouts, animations and forms, and a stylesheet of 200 such components with comments, which also runs uppercased. Every operation rebuilds its input by concatenating declarations, the way CSS-in-JS libraries assemble the strings they pass to Stylis, and compiles a fresh syntax tree.
+
+Each build runs ten times in fresh processes, because the same code can run a few percent faster or slower from one process to the next. In every run, [tinybench](https://github.com/tinylibs/tinybench) warms each case up and times it for at least 250 ms, and the table shows the geometric mean of the runs with the 95% confidence interval as a spread. With `--base`, the runs alternate between the two builds and each case shows the speedup with its 95% confidence interval, called faster or slower only when the interval leaves out no change. The `all cases` row combines every case, which shows small changes that are spread across all of them. A note at the end counts measurements that were unsteady within their run, which usually means the machine was busy.
+
+```sh
+# benchmark another commit, branch or tag instead of the checkout, using the fixtures of this checkout
+pnpm bench --ref origin/master
+
+# compare the checkout, or the --ref, with a base
+pnpm bench --base origin/master
+
+# also benchmark Bootstrap, Bulma, Primer and normalize.css, downloaded once from jsDelivr
+pnpm bench --include-remote-sheets
+
+# change the number of runs and the time per case, or print JSON
+pnpm bench --runs 20 --duration 500 --json > benchmark.json
+```
 
 ### License
 

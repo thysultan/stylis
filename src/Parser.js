@@ -1,6 +1,6 @@
 import {COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, alloc, dealloc, delimit, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -41,7 +41,19 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 	var characters = type
 
 	while (scanning)
-		switch (previous = character, character = next()) {
+		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
+			// declarations closed by } end the block
+			scanning = 125 - (character = char())
+		else if (word(character)) {
+			// custom property
+			if (character === 45 && !strlen(characters) && peek() === 45)
+				variable = 0
+			characters += words(caret() - 1), character = char()
+		} else switch (character) {
+			// :
+			case 58:
+				length = strlen(characters += ':'), property = previous
+				break
 			// (
 			case 40:
 				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
@@ -122,9 +134,6 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 
 				index = offset = property = 0, variable = ampersand = 1, type = characters = '', length = pseudo
 				break
-			// :
-			case 58:
-				length = 1 + strlen(characters), property = previous
 			default:
 				if (variable < 1)
 					if (character == 123)
@@ -150,10 +159,6 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 
 						atrule = peek(), offset = length = strlen(type = characters += identifier(caret())), character++
 						break
-					// -
-					case 45:
-						if (previous === 45 && strlen(characters) == 2)
-							variable = 0
 				}
 		}
 
@@ -182,7 +187,7 @@ export function ruleset (value, root, parent, index, offset, rules, points, type
 
 	for (var i = 0, j = 0, k = 0; i < index; ++i)
 		for (var x = 0, y = substr(value, post + 1, post = abs(j = points[i])), z = value; x < size; ++x)
-			if (z = trim(j > 0 ? rule[x] + ' ' + y : replace(y, /&\f/g, rule[x])))
+			if (z = trim(j > 0 ? (rule[x] && rule[x] + ' ') + y : replace(y, /&\f/g, rule[x])))
 				props[k++] = z
 
 	return node(value, root, parent, offset === 0 ? RULESET : type, props, children, length, siblings)
