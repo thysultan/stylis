@@ -28,7 +28,7 @@ export function stringify (element, index, children, callback) {
 		case IMPORT: case NAMESPACE: case DECLARATION: return element.return = element.return || element.value
 		case COMMENT: return ''
 		case KEYFRAMES: return element.return = element.value + '{' + serialize(element.children, callback) + '}'
-		case RULESET: if (!strlen(element.value = element.props.join(','))) return ''
+		case RULESET: if (!strlen(element.value = element.props.length == 1 ? element.props[0] : element.props.join(','))) return ''
 	}
 
 	return strlen(children = serialize(element.children, callback)) ? element.return = element.value + '{' + children + '}' : ''
