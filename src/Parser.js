@@ -109,6 +109,8 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 						break
 					// @ ;
 					case 59: characters += ';'
+						// l(ayer)
+						if (atrule === 108) length = 0
 					// { rule/at-rule
 					default:
 						append(reference = ruleset(characters, root, parent, index, offset, rules, points, type, props = [], children = [], length, rulesets), rulesets)

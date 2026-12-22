@@ -1330,6 +1330,18 @@ describe('Parser', () => {
 
     expect(
       stylis(`
+        @layer a\\; {}
+        @layer a\\; {
+          .title { color: white; }
+        }
+      `)
+    ).to.equal([
+      `@layer a\\;{}`,
+      `@layer a\\;{.user .title{color:white;}}`
+    ].join(''));
+
+    expect(
+      stylis(`
         @media (min-width: 30em) {
           @layer layout {
             .title { font-size: x-large; }
