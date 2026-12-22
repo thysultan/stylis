@@ -44,19 +44,15 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
 			// declarations closed by } end the block
 			scanning = 125 - (character = char())
-		// plain character run, never starting with - to keep the -- check
-		else if (character != 45 && word(character))
+		else if (word(character)) {
+			// custom property
+			if (character === 45 && !strlen(characters) && peek() === 45)
+				variable = 0
 			characters += words(caret() - 1), character = char()
-		else switch (character) {
+		} else switch (character) {
 			// :
 			case 58:
 				length = strlen(characters += ':'), property = previous
-				break
-			// -
-			case 45:
-				characters += '-'
-				if (previous === 45 && variable === 1 && strlen(characters) == 2)
-					variable = 0
 				break
 			// (
 			case 40:
