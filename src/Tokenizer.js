@@ -8,8 +8,22 @@ export var position = 0
 export var character = 0
 export var characters = ''
 
-// 0-9 A-Z a-z # % * - . _ plain characters
-var plain = new Uint8Array(128).map(function (value, index) { return /[\w#%*.-]/.test(from(index)) })
+/*
+One digit per ASCII character code. The lower three bits hold the type returned by token(),
+the fourth bit (8) marks the plain characters accepted by word(). The digits come from:
+
+Array.from({length: 128}, function (_, code) {
+	var value = String.fromCharCode(code)
+	if (/[\w#%*.-]/.test(value)) return 8 // plain
+	if (/[\0\t\n\r ]/.test(value)) return 5 // whitespace
+	if (/[!+,/>@~;{}]/.test(value)) return 4 // isolate and breakpoint
+	if (/[:]/.test(value)) return 3 // accompanied
+	if (/["'([]/.test(value)) return 2 // opening delimit
+	if (/[)\]]/.test(value)) return 1 // closing delimit
+	return 0
+}).join('')
+*/
+var types = Uint8Array.from('50000000055005000000000000000000542808022184488488888888883400404888888888888888888888888882010808888888888888888888888888840440')
 
 /**
  * @param {string} value
@@ -100,10 +114,10 @@ export function slice (begin, end) {
 
 /**
  * @param {number} type
- * @return {number}
+ * @return {boolean}
  */
 export function word (type) {
-	return type < 128 ? plain[type] : 0
+	return types[type] > 7
 }
 
 /**
@@ -194,27 +208,7 @@ export function declare (root, parent, siblings) {
  * @return {number}
  */
 export function token (type) {
-	switch (type) {
-		// \0 \t \n \r \s whitespace token
-		case 0: case 9: case 10: case 13: case 32:
-			return 5
-		// ! + , / > @ ~ isolate token
-		case 33: case 43: case 44: case 47: case 62: case 64: case 126:
-		// ; { } breakpoint token
-		case 59: case 123: case 125:
-			return 4
-		// : accompanied token
-		case 58:
-			return 3
-		// " ' ( [ opening delimit token
-		case 34: case 39: case 40: case 91:
-			return 2
-		// ) ] closing delimit token
-		case 41: case 93:
-			return 1
-	}
-
-	return 0
+	return types[type] & 7
 }
 
 /**
