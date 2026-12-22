@@ -84,7 +84,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
+						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
 						break
 					default:
 						characters += '/'
