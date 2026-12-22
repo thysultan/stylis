@@ -1,5 +1,5 @@
 import {DECLARATION} from './Enum.js'
-import {from, trim, strlen, substr, append, assign} from './Utility.js'
+import {from, trim, strlen, append, assign} from './Utility.js'
 
 export var line = 1
 export var column = 1
@@ -109,7 +109,7 @@ export function caret () {
  * @return {string}
  */
 export function slice (begin, end) {
-	return substr(characters, begin, end)
+	return characters.slice(begin, end)
 }
 
 /**
