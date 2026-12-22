@@ -1353,4 +1353,31 @@ describe('Parser', () => {
     // `@layer base {}` should be parsed as `@layer base{}`. 
     expect(stylis('', '@layer base')).to.equal(`@layer base{}`);
   });
+
+  test('cascade @layer: empty blocks keep the layer order', () => {
+    expect(
+      stylis(`
+        @layer base {}
+        .a { color:red; }
+      `)
+    ).to.equal(`@layer base{}.user .a{color:red;}`);
+
+    expect(
+      stylis(`
+        @layer base {
+          .a {}
+        }
+      `)
+    ).to.equal(`@layer base{}`);
+
+    expect(
+      stylis(`
+        @media print {
+          @layer base {
+            @layer layout {}
+          }
+        }
+      `)
+    ).to.equal(`@media print{@layer base{@layer layout{}}}`);
+  });
 })
