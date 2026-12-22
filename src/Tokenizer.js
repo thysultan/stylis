@@ -156,6 +156,7 @@ export function declare (root, parent, siblings) {
 	var depth = 0
 	var type = 0
 	var value = ''
+	var name = value
 
 	// class and id selectors
 	if (character === 46 || character === 35)
@@ -198,7 +199,7 @@ export function declare (root, parent, siblings) {
 				case 59: case 125:
 					if (depth || !strlen(value += slice(start, index))) return null
 					column += ++index - position, position = index, character = type
-					return append(node(type > 59 || strlen(value) + colon + 2 < index ? slice(begin, colon + 1) + value + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), value, colon - begin, siblings), siblings)
+					return name = slice(begin, colon), append(node(type > 59 || strlen(value) + colon + 2 < index ? name + ':' + value + ';' : slice(begin, index), root, parent, DECLARATION, name, value, colon - begin, siblings), siblings)
 				default:
 					return null
 			}
