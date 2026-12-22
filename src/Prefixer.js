@@ -141,8 +141,8 @@ export function prefix (value, length, children) {
 			break
 		// text-align: match-parent
 		case 4292:
-			// match-parent
-			if (charat(value, length + 2) === 97)
+			// (m)atch-parent
+			if (charat(value, length + 1) === 109)
 				return replace(value, ':', ':' + WEBKIT) + value
 			break
 		// scroll-margin, scroll-margin-(top|right|bottom|left)
