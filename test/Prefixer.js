@@ -100,6 +100,8 @@ describe('Prefixer', () => {
 		expect(prefix(`mask-origin:none;`, 10)).to.equal([`-webkit-mask-origin:none;`, `mask-origin:none;`].join(''))
 		expect(prefix(`mask-position:none;`, 10)).to.equal([`-webkit-mask-position:none;`, `mask-position:none;`].join(''))
 		expect(prefix(`mask-composite:none;`, 10)).to.equal([`-webkit-mask-composite:none;`, `mask-composite:none;`].join(''))
+		expect(prefix(`mask-composite:subtract;`, 14)).to.equal([`-webkit-mask-composite:source-out;`, `mask-composite:subtract;`].join(''))
+		expect(prefix(`mask-composite:add,subtract,intersect,exclude,add,subtract,intersect,exclude;`, 14)).to.equal([`-webkit-mask-composite:source-over,source-out,source-in,xor,source-over,source-out,source-in,xor;`, `mask-composite:add,subtract,intersect,exclude,add,subtract,intersect,exclude;`].join(''))
 	})
 
 	test('filter', () => {
