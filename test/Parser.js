@@ -15,6 +15,12 @@ describe('Parser', () => {
     ).to.equal(`.user{height:calc(\\))!important;}`)
   })
 
+  test('object replacement characters in long input', () => {
+    const content = '\ufffc\ufffc' + 'a'.repeat(100) + '\ufffc\ufffc\ufffc' + 'b'.repeat(100) + '\ufffc\ufffc'
+
+    expect(stylis(`content:"${content}";color:red;`)).to.equal(`.user{content:"${content}";color:red;}`)
+  })
+
   test('calc', () => {
     expect(
       stylis(`
