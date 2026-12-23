@@ -1,4 +1,4 @@
-import {COMMENT, RULESET, DECLARATION} from './Enum.js'
+import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
 import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
@@ -108,9 +108,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 							append(property > 32 ? declaration(characters + ';', rule, parent, length - 1, declarations) : declaration(replace(characters, ' ', '') + ';', rule, parent, length - 2, declarations), declarations)
 						break
 					// @ ;
-					case 59: characters += ';'
-						// l(ayer)
-						if (atrule === 108) length = 0
+					case 59: if (type !== LAYER) characters += ';'
 					// { rule/at-rule
 					default:
 						append(reference = ruleset(characters, root, parent, index, offset, rules, points, type, props = [], children = [], length, rulesets), rulesets)

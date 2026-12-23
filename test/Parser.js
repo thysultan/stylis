@@ -1298,7 +1298,7 @@ describe('Parser', () => {
       `)
     ).to.equal(`@layer theme,layout,utilities;`);
 
-    expect(stylis('', '@layer base')).to.equal(`@layer base{}`);
+    expect(stylis('', '@layer base')).to.equal(`@layer base;`);
 
     expect(
       stylis(`
@@ -1306,7 +1306,7 @@ describe('Parser', () => {
         .title { color: white; }
       `)
     ).to.equal([
-      `@layer base{}`,
+      `@layer base;`,
       `.user .title{color:white;}`
     ].join(''));
 
@@ -1316,7 +1316,7 @@ describe('Parser', () => {
           .title {}
         }
       `)
-    ).to.equal(`@layer base{}`);
+    ).to.equal(`@layer base;`);
 
     expect(
       stylis(`
@@ -1326,7 +1326,7 @@ describe('Parser', () => {
           }
         }
       `)
-    ).to.equal(`@media print{@layer base{@layer layout{}}}`);
+    ).to.equal(`@media print{@layer base{@layer layout;}}`);
 
     expect(
       stylis(`
@@ -1336,7 +1336,7 @@ describe('Parser', () => {
         }
       `)
     ).to.equal([
-      `@layer a\\;{}`,
+      `@layer a\\;;`,
       `@layer a\\;{.user .title{color:white;}}`
     ].join(''));
 
