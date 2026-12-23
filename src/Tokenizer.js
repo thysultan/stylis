@@ -249,11 +249,10 @@ export const tokenize = (value) => {
  * @return {string}
  */
 export const whitespace = (type) => {
-	while (character = peek())
-		if (character < 33)
-			next()
-		else
-			break
+	// next() would read the character again
+	while ((character = peek()) && character < 33)
+		if (position++, column++, character === 10)
+			column = 1, line++
 
 	return token(type) > 2 || token(character) > 3 ? '' : ' '
 }
