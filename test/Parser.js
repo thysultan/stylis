@@ -1298,6 +1298,48 @@ describe('Parser', () => {
       `)
     ).to.equal(`@layer theme,layout,utilities;`);
 
+    expect(stylis('', '@layer base')).to.equal(`@layer base;`);
+
+    expect(
+      stylis(`
+        @layer base {}
+        .title { color: white; }
+      `)
+    ).to.equal([
+      `@layer base;`,
+      `.user .title{color:white;}`
+    ].join(''));
+
+    expect(
+      stylis(`
+        @layer base {
+          .title {}
+        }
+      `)
+    ).to.equal(`@layer base;`);
+
+    expect(
+      stylis(`
+        @media print {
+          @layer base {
+            @layer layout {}
+          }
+        }
+      `)
+    ).to.equal(`@media print{@layer base{@layer layout;}}`);
+
+    expect(
+      stylis(`
+        @layer a\\; {}
+        @layer a\\; {
+          .title { color: white; }
+        }
+      `)
+    ).to.equal([
+      `@layer a\\;;`,
+      `@layer a\\;{.user .title{color:white;}}`
+    ].join(''));
+
     expect(
       stylis(`
         @media (min-width: 30em) {
