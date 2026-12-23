@@ -69,10 +69,10 @@ export const char = () => {
  * @return {number}
  */
 export const prev = () => {
-	character = position > 0 ? characters.charCodeAt(--position) : 0
+	character = position > 0 ? characters.charCodeAt(--position) | 0 : 0
 
 	if (column--, character === 10)
-		column = 1, line--
+		column = position - slice(0, position).lastIndexOf('\n'), line--
 
 	return character
 }
@@ -81,7 +81,8 @@ export const prev = () => {
  * @return {number}
  */
 export const next = () => {
-	character = position < length ? characters.charCodeAt(position++) : 0
+	// the position also moves past the end, so that prev() can undo every read
+	character = position < length ? characters.charCodeAt(position) : 0, position++
 
 	if (column++, character === 10)
 		column = 1, line++
