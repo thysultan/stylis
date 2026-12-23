@@ -23,7 +23,7 @@ Array.from({length: 128}, function (_, code) {
 	return 0
 }).join('')
 */
-var types = Uint8Array.from('50000000055005000000000000000000542808022184488488888888883400404888888888888888888888888882010808888888888888888888888888840440')
+const types = Uint8Array.from('50000000055005000000000000000000542808022184488488888888883400404888888888888888888888888882010808888888888888888888888888840440')
 
 /**
  * @param {string} value
@@ -35,7 +35,7 @@ var types = Uint8Array.from('500000000550050000000000000000005428080221844884888
  * @param {object[]} siblings
  * @param {number} length
  */
-export function node (value, root, parent, type, props, children, length, siblings) {
+export const node = (value, root, parent, type, props, children, length, siblings) => {
 	return {value: value, root: root, parent: parent, type: type, props: props, children: children, line: line, column: column, length: length, return: '', siblings: siblings}
 }
 
@@ -44,14 +44,14 @@ export function node (value, root, parent, type, props, children, length, siblin
  * @param {object} props
  * @return {object}
  */
-export function copy (root, props) {
+export const copy = (root, props) => {
 	return assign(node('', null, null, '', null, null, 0, root.siblings), root, {length: -root.length}, props)
 }
 
 /**
  * @param {object} root
  */
-export function lift (root) {
+export const lift = (root) => {
 	while (root.root)
 		root = copy(root.root, {children: [root]})
 
@@ -61,14 +61,14 @@ export function lift (root) {
 /**
  * @return {number}
  */
-export function char () {
+export const char = () => {
 	return character
 }
 
 /**
  * @return {number}
  */
-export function prev () {
+export const prev = () => {
 	character = position > 0 ? characters.charCodeAt(--position) : 0
 
 	if (column--, character === 10)
@@ -80,7 +80,7 @@ export function prev () {
 /**
  * @return {number}
  */
-export function next () {
+export const next = () => {
 	character = position < length ? characters.charCodeAt(position++) : 0
 
 	if (column++, character === 10)
@@ -92,14 +92,14 @@ export function next () {
 /**
  * @return {number}
  */
-export function peek () {
+export const peek = () => {
 	return characters.charCodeAt(position) | 0
 }
 
 /**
  * @return {number}
  */
-export function caret () {
+export const caret = () => {
 	return position
 }
 
@@ -108,7 +108,7 @@ export function caret () {
  * @param {number} end
  * @return {string}
  */
-export function slice (begin, end) {
+export const slice = (begin, end) => {
 	return characters.slice(begin, end)
 }
 
@@ -116,7 +116,7 @@ export function slice (begin, end) {
  * @param {number} type
  * @return {boolean}
  */
-export function word (type) {
+export const word = (type) => {
 	return types[type] > 7
 }
 
@@ -124,7 +124,7 @@ export function word (type) {
  * @param {number} index
  * @return {string}
  */
-export function words (index) {
+export const words = (index) => {
 	var end = position
 
 	while (end < length && word(characters.charCodeAt(end)))
@@ -140,7 +140,7 @@ export function words (index) {
  * @param {number} index
  * @return {number}
  */
-function look (index) {
+const look = (index) => {
 	return characters.charCodeAt(index) | 0
 }
 
@@ -150,7 +150,7 @@ function look (index) {
  * @param {object[]} siblings
  * @return {object?}
  */
-export function declare (root, parent, siblings) {
+export const declare = (root, parent, siblings) => {
 	var begin = position - 1
 	var index = position
 	var depth = 0
@@ -215,7 +215,7 @@ export function declare (root, parent, siblings) {
  * @param {number} type
  * @return {number}
  */
-export function token (type) {
+export const token = (type) => {
 	return types[type] & 7
 }
 
@@ -223,7 +223,7 @@ export function token (type) {
  * @param {string} value
  * @return {any[]}
  */
-export function alloc (value) {
+export const alloc = (value) => {
 	return line = column = 1, length = strlen(characters = value), position = 0, []
 }
 
@@ -231,7 +231,7 @@ export function alloc (value) {
  * @param {any} value
  * @return {any}
  */
-export function dealloc (value) {
+export const dealloc = (value) => {
 	return characters = '', value
 }
 
@@ -239,7 +239,7 @@ export function dealloc (value) {
  * @param {number} type
  * @return {string}
  */
-export function delimit (type) {
+export const delimit = (type) => {
 	return trim(slice(position - 1, delimiter(type === 91 ? type + 2 : type === 40 ? type + 1 : type)))
 }
 
@@ -247,7 +247,7 @@ export function delimit (type) {
  * @param {string} value
  * @return {string[]}
  */
-export function tokenize (value) {
+export const tokenize = (value) => {
 	return dealloc(tokenizer(alloc(value)))
 }
 
@@ -256,7 +256,7 @@ export function tokenize (value) {
  * @param {number} parens
  * @return {string}
  */
-export function whitespace (type, parens) {
+export const whitespace = (type, parens) => {
 	while (character = peek())
 		if (character < 33)
 			next()
@@ -271,7 +271,7 @@ export function whitespace (type, parens) {
  * @param {string[]} children
  * @return {string[]}
  */
-export function tokenizer (children) {
+export const tokenizer = (children) => {
 	while (next())
 		switch (token(character)) {
 			case 0: append(identifier(position - 1), children)
@@ -289,7 +289,7 @@ export function tokenizer (children) {
  * @param {number} count
  * @return {string}
  */
-export function escaping (index, count) {
+export const escaping = (index, count) => {
 	while (--count && next())
 		// not 0-9 A-F a-f
 		if (character < 48 || character > 102 || (character > 57 && character < 65) || (character > 70 && character < 97))
@@ -302,7 +302,7 @@ export function escaping (index, count) {
  * @param {number} type
  * @return {number}
  */
-export function delimiter (type) {
+export const delimiter = (type) => {
 	while (next())
 		switch (character) {
 			// ] ) " '
@@ -332,7 +332,7 @@ export function delimiter (type) {
  * @param {number} index
  * @return {number}
  */
-export function commenter (type, index) {
+export const commenter = (type, index) => {
 	while (next())
 		// //
 		if (type + character === 47 + 10)
@@ -348,7 +348,7 @@ export function commenter (type, index) {
  * @param {number} index
  * @return {string}
  */
-export function identifier (index) {
+export const identifier = (index) => {
 	while (!token(peek()))
 		next()
 

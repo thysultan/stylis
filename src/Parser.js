@@ -1,4 +1,4 @@
-import {COMMENT, RULESET, DECLARATION} from './Enum.js'
+import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
 import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
@@ -6,7 +6,7 @@ import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc,
  * @param {string} value
  * @return {object[]}
  */
-export function compile (value) {
+export const compile = (value) => {
 	return dealloc(parse('', null, null, null, [''], value = alloc(value), 0, [0], value))
 }
 
@@ -22,7 +22,7 @@ export function compile (value) {
  * @param {string[]} declarations
  * @return {object}
  */
-export function parse (value, root, parent, rule, rules, rulesets, pseudo, points, declarations) {
+export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points, declarations) => {
 	var index = 0
 	var offset = 0
 	var length = pseudo
@@ -81,7 +81,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && substr(characters, -1, void 0) !== ' ') characters += ' '
+						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
 						break
 					default:
 						characters += '/'
@@ -105,7 +105,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
 							append(property > 32 ? declaration(characters + ';', rule, parent, length - 1, declarations) : declaration(replace(characters, ' ', '') + ';', rule, parent, length - 2, declarations), declarations)
 						break
 					// @ ;
-					case 59: characters += ';'
+					case 59: if (type !== LAYER) characters += ';'
 					// { rule/at-rule
 					default:
 						append(reference = ruleset(characters, root, parent, index, offset, rules, points, type, props = [], children = [], length, rulesets), rulesets)
@@ -179,7 +179,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
  * @param {object[]} siblings
  * @return {object}
  */
-export function ruleset (value, root, parent, index, offset, rules, points, type, props, children, length, siblings) {
+export const ruleset = (value, root, parent, index, offset, rules, points, type, props, children, length, siblings) => {
 	var post = offset - 1
 	var rule = offset === 0 ? rules : ['']
 	var size = sizeof(rule)
@@ -199,7 +199,7 @@ export function ruleset (value, root, parent, index, offset, rules, points, type
  * @param {object[]} siblings
  * @return {object}
  */
-export function comment (value, root, parent, siblings) {
+export const comment = (value, root, parent, siblings) => {
 	return node(value, root, parent, COMMENT, from(char()), substr(value, 2, -2), 0, siblings)
 }
 
@@ -211,6 +211,6 @@ export function comment (value, root, parent, siblings) {
  * @param {object[]} siblings
  * @return {object}
  */
-export function declaration (value, root, parent, length, siblings) {
+export const declaration = (value, root, parent, length, siblings) => {
 	return node(value, root, parent, DECLARATION, substr(value, 0, length), substr(value, length + 1, -1), length, siblings)
 }
