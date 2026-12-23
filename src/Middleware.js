@@ -8,7 +8,7 @@ import {prefix} from './Prefixer.js'
  * @param {function[]} collection
  * @return {function}
  */
-export function middleware (collection) {
+export const middleware = (collection) => {
 	var length = sizeof(collection)
 
 	return function (element, index, children, callback) {
@@ -25,7 +25,7 @@ export function middleware (collection) {
  * @param {function} callback
  * @return {function}
  */
-export function rulesheet (callback) {
+export const rulesheet = (callback) => {
 	return function (element) {
 		if (!element.root)
 			if (element = element.return)
@@ -39,7 +39,7 @@ export function rulesheet (callback) {
  * @param {object[]} children
  * @param {function} callback
  */
-export function prefixer (element, index, children, callback) {
+export const prefixer = (element, index, children, callback) => {
 	if (element.length > -1)
 		if (!element.return)
 			switch (element.type) {
@@ -77,7 +77,7 @@ export function prefixer (element, index, children, callback) {
  * @param {number} index
  * @param {object[]} children
  */
-export function namespace (element) {
+export const namespace = (element) => {
 	switch (element.type) {
 		case RULESET:
 			element.props = element.props.map(function (value) {

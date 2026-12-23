@@ -6,7 +6,7 @@ import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc,
  * @param {string} value
  * @return {object[]}
  */
-export function compile (value) {
+export const compile = (value) => {
 	return dealloc(parse('', null, null, null, [''], value = alloc(value), 0, [0], value))
 }
 
@@ -22,7 +22,7 @@ export function compile (value) {
  * @param {string[]} declarations
  * @return {object}
  */
-export function parse (value, root, parent, rule, rules, rulesets, pseudo, points, declarations) {
+export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points, declarations) => {
 	var index = 0
 	var offset = 0
 	var length = pseudo
@@ -182,7 +182,7 @@ export function parse (value, root, parent, rule, rules, rulesets, pseudo, point
  * @param {object[]} siblings
  * @return {object}
  */
-export function ruleset (value, root, parent, index, offset, rules, points, type, props, children, length, siblings) {
+export const ruleset = (value, root, parent, index, offset, rules, points, type, props, children, length, siblings) => {
 	var post = offset - 1
 	var rule = offset === 0 ? rules : ['']
 	var size = sizeof(rule)
@@ -202,7 +202,7 @@ export function ruleset (value, root, parent, index, offset, rules, points, type
  * @param {object[]} siblings
  * @return {object}
  */
-export function comment (value, root, parent, siblings) {
+export const comment = (value, root, parent, siblings) => {
 	return node(value, root, parent, COMMENT, from(char()), substr(value, 2, -2), 0, siblings)
 }
 
@@ -214,6 +214,6 @@ export function comment (value, root, parent, siblings) {
  * @param {object[]} siblings
  * @return {object}
  */
-export function declaration (value, root, parent, length, siblings) {
+export const declaration = (value, root, parent, length, siblings) => {
 	return node(value, root, parent, DECLARATION, substr(value, 0, length), substr(value, length + 1, -1), length, siblings)
 }

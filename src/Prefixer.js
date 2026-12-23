@@ -7,7 +7,7 @@ import {hash, charat, strlen, indexof, replace, substr, match} from './Utility.j
  * @param {object[]} children
  * @return {string}
  */
-export function prefix (value, length, children) {
+export const prefix = (value, length, children) => {
 	switch (hash(value, length)) {
 		// color-adjust
 		case 5103:

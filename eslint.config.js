@@ -29,7 +29,7 @@ export default [
 			'eol-last': ['error'],
 			'func-call-spacing': ['error', 'never'],
 			'brace-style': ['error', '1tbs', {allowSingleLine: true}],
-			'jsdoc/require-jsdoc': ['error', {require: {FunctionDeclaration: true}}],
+			'jsdoc/require-jsdoc': ['error', {require: {ArrowFunctionExpression: true, FunctionDeclaration: true}}],
 			'no-trailing-spaces': ['error', {skipBlankLines: true}],
 			'no-constant-condition': ['off'],
 			// The parser initializes all of its state up front, even values that every path overwrites.
