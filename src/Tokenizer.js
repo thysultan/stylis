@@ -340,8 +340,28 @@ export const commenter = (type, index) => {
  * @return {string}
  */
 export const identifier = (index) => {
+	// tokenizer() has already read the first character
+	if (character === 92)
+		escape()
+
 	while (!token(peek()))
-		next()
+		if (next() === 92)
+			escape()
 
 	return slice(index, position)
+}
+
+/**
+ * Reads the rest of an escape: up to six hex digits and one whitespace, or any single character.
+ */
+const escape = () => {
+	var end = position + 6
+	var index = position
+
+	// 0-9 A-F a-f
+	while (position < end && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
+		next()
+
+	if (index === position || token(peek()) === 5)
+		next()
 }
