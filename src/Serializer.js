@@ -1,5 +1,5 @@
 import {IMPORT, LAYER, COMMENT, RULESET, DECLARATION, KEYFRAMES, NAMESPACE} from './Enum.js'
-import {strlen} from './Utility.js'
+import {trim, strlen} from './Utility.js'
 
 /**
  * @param {object[]} children
@@ -30,6 +30,6 @@ export const stringify = (element, index, children, callback) => {
 		case RULESET: if (!strlen(element.value = element.props.join(','))) return ''
 	}
 
-	// empty layers set the layer order
-	return strlen(children = serialize(element.children, callback)) ? element.return = element.value + '{' + children + '}' : element.type === LAYER ? element.return = element.return || element.value + ';' : ''
+	// empty layers set the layer order, and only named ones have a statement form
+	return strlen(children = serialize(element.children, callback)) ? element.return = element.value + '{' + children + '}' : element.type === LAYER ? element.return = element.return || element.value + (trim(element.value) === LAYER ? '{}' : ';') : ''
 }
