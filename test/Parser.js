@@ -162,9 +162,9 @@ describe('Parser', () => {
         }
      `, '.parent .child')
     ).to.equal([
-      `:is(.parent .child:hover, .other:hover .parent .child, [href="a&b"]) .target{color:red;}`,
-      `:where(.parent .child:focus, .other:focus .parent .child) .target{color:blue;}`,
-      `:has(> .parent .child, + .parent .child){color:green;}`
+      `:is(.parent .child:hover,.other:hover .parent .child,[href="a&b"]) .target{color:red;}`,
+      `:where(.parent .child:focus,.other:focus .parent .child) .target{color:blue;}`,
+      `:has(> .parent .child,+ .parent .child){color:green;}`
     ].join(''))
   })
 
@@ -241,6 +241,7 @@ describe('Parser', () => {
         &.\\@example\\.com{color:blue;}
         &.owner\\/founder{color:green;}
         &.discount\\%  {color:purple;}
+        &:is(.card\\, .label, .card\\( .label){color:red;}
      `)
     ).to.equal([
       '.user.B\\&W{color:red;}',
@@ -248,7 +249,9 @@ describe('Parser', () => {
       '.user.owner\\/founder{color:green;}',
       // while double spaces after escaped hex codes need to be preserved,
       // after an escaped character / code point it need not be preserved
-      '.user.discount\\%{color:purple;}'
+      '.user.discount\\%{color:purple;}',
+      // an escaped comma or parenthesis does not make the following combinator redundant
+      '.user:is(.card\\, .label,.card\\( .label){color:red;}'
     ].join(''))
   });
 
@@ -272,6 +275,7 @@ describe('Parser', () => {
         &.endsWith\\0000A9  a.childNode{color:green;}
         &.endsWith\\AE  a.childNode{color:yellow;}
         &.Q\\000026A  a.childNode{color:purple;}
+        &:is(.card\\2c  .label , .card\\2c ){color:red;}
      `)
     ).to.equal([
       // next rules are important because the hex digits terminating space
@@ -281,6 +285,7 @@ describe('Parser', () => {
       // max 6 hex chars in escape sequence - whitespace after 7th char
       // is just normal whitespace and can be collapsed
       '.user.Q\\000026A a.childNode{color:purple;}',
+      '.user:is(.card\\2c  .label,.card\\2c ){color:red;}',
     ].join(''))
   });
 
@@ -716,6 +721,21 @@ describe('Parser', () => {
     ).to.equal(`h1:matches(.a,.b,:not(.user)){display:none;}`)
   })
 
+  test('whitespace inside parentheses in selectors (#306)', () => {
+    expect(
+      stylis(`
+        a:not( .b , .c ), :is(
+          .d   .e,
+          :global(.f) > &
+        ) .g, .h {
+          width:(1px , 2px);
+          height:calc(
+            1px + 2px );
+        }
+      `)
+    ).to.equal(`.user a:not(.b,.c),:is(.d .e,:global(.f) > .user) .g,.user .h{width:(1px , 2px);height:calc(\n            1px + 2px );}`)
+  })
+
   test('pseudo-selector with & in a string', () => {
     expect(
       stylis(`
@@ -731,7 +751,7 @@ describe('Parser', () => {
           display: none
         }
       `)
-    ).to.equal(`h1:matches([href="https://css-tricks.com?a=1&b=2"], .user){display:none;}`)
+    ).to.equal(`h1:matches([href="https://css-tricks.com?a=1&b=2"],.user){display:none;}`)
   })
 
   test('@keyframes', () => {
