@@ -127,21 +127,13 @@ export const word = (type) => {
 export const words = (index) => {
 	var end = position
 
-	while (end < length && word(characters.charCodeAt(end)))
+	while (end < length && types[characters.charCodeAt(end)] > 7)
 		end++
 
 	// runs never span lines
 	column += end - position, character = characters.charCodeAt((position = end) - 1)
 
 	return slice(index, end)
-}
-
-/**
- * @param {number} index
- * @return {number}
- */
-const look = (index) => {
-	return characters.charCodeAt(index) | 0
 }
 
 /**
@@ -161,27 +153,28 @@ export const declare = (root, parent, siblings) => {
 	if (character === 46 || character === 35)
 		return null
 
-	while (word(type = look(index)))
+	// word() is inlined, calls are slow until the engine optimizes them
+	while (types[type = characters.charCodeAt(index) | 0] > 7)
 		index++
 
 	if (type !== 58)
 		return null
 
 	for (var colon = index, start = ++index; ; index++)
-		if (!word(type = look(index)))
+		if (types[type = characters.charCodeAt(index) | 0] < 8)
 			switch (type) {
 				// \s
 				case 32:
 					if (depth) break
 					if (index > start)
-						if (token(type = look(index + 1)) === 4) value += slice(start, index)
+						if (token(type = characters.charCodeAt(index + 1) | 0) === 4) value += characters.slice(start, index)
 						else if (word(type) || token(type) === 2) break
 						else return null
 					start = index + 1
 					break
 				// " '
 				case 34: case 39:
-					for (var quote = type; (type = look(++index)) !== quote;)
+					for (var quote = type; (type = characters.charCodeAt(++index) | 0) !== quote;)
 						if (!type || type === 10 || type === 92) return null
 					break
 				// (
@@ -192,13 +185,13 @@ export const declare = (root, parent, siblings) => {
 					return null
 				// ! + ,
 				case 33: case 43: case 44:
-					if (!depth && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
+					if (!depth && characters.charCodeAt(index + 1) === 32) value += characters.slice(start, ++index), start = index + 1
 					break
 				// ; }
 				case 59: case 125:
-					if (depth || !strlen(value += slice(start, index))) return null
+					if (depth || !(value += characters.slice(start, index))) return null
 					column += ++index - position, position = index, character = type
-					return append(node(type > 59 || strlen(value) + colon + 2 < index ? slice(begin, colon + 1) + value + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), value, colon - begin, siblings), siblings)
+					return append(node(type > 59 || value.length + colon + 2 < index ? characters.slice(begin, colon + 1) + value + ';' : characters.slice(begin, index), root, parent, DECLARATION, characters.slice(begin, colon), value, colon - begin, siblings), siblings)
 				default:
 					return null
 			}
