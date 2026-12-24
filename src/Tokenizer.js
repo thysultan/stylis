@@ -137,20 +137,14 @@ export const words = (index) => {
 }
 
 /**
- * @param {number} index
- * @return {number}
- */
-const look = (index) => {
-	return characters.charCodeAt(index) | 0
-}
-
-/**
  * @param {object} root
  * @param {object?} parent
  * @param {object[]} siblings
  * @return {object?}
  */
 export const declare = (root, parent, siblings) => {
+	// read directly, a shared helper would also see the strings that the prefixer reads
+	var source = characters
 	var begin = position - 1
 	var index = position
 	var depth = 0
@@ -162,44 +156,42 @@ export const declare = (root, parent, siblings) => {
 	if (character === 46 || character === 35)
 		return null
 
-	while (word(type = look(index)))
+	while (word(type = source.charCodeAt(index)))
 		index++
 
 	if (type !== 58)
 		return null
 
 	for (var colon = index, start = ++index; ; index++)
-		if (!word(type = look(index)))
+		if (!word(type = source.charCodeAt(index)))
 			switch (type) {
 				// \s
 				case 32:
-					// whitespace() collapses runs and trims next to ( or ) or before ,
-					if (depth)
-						if ((type = look(index - 1)) === 32 || type === 40 || (type = look(index + 1)) === 41 || type === 44) return null
-						else break
 					if (index > start)
-						if (token(type = look(index + 1)) === 4) value += slice(start, index)
-						else if (word(type) || token(type) === 2) break
-						else return null
+						if (token(type = source.charCodeAt(index + 1)) === 4 && !depth) value += slice(start, index)
+						// whitespace() handles runs and the spaces next to ( or ) or before , in parentheses
+						else if (token(type) & 1 || type === 44 || source.charCodeAt(index - 1) === 40) return null
+						else break
 					start = index + 1
 					break
 				// " '
 				case 34: case 39:
-					for (var quote = type; (type = look(++index)) !== quote;)
+					for (var quote = type; (type = source.charCodeAt(++index)) !== quote;)
 						if (!type || type === 10 || type === 92) return null
 					break
 				// (
 				case 40: depth++
 					// parse() copies functions that end with l, which covers url(...)
-					if (!raw && look(index - 1) === 108) raw = depth
+					if (!raw && source.charCodeAt(index - 1) === 108) raw = depth
 					break
 				// )
 				case 41: if (raw === depth) raw = 0
 					if (depth--) break
 					return null
 				// ! + ,
-				case 33: case 43: case 44:
-					if ((!depth || type === 44 && !raw) && look(index + 1) === 32) value += slice(start, ++index), start = index + 1
+				case 33: case 43: if (depth) break
+				case 44:
+					if (!raw && source.charCodeAt(index + 1) === 32) value += slice(start, ++index), start = index + 1
 					break
 				// ; }
 				case 59: case 125:
