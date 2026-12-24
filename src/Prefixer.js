@@ -134,7 +134,7 @@ export const prefix = (value, length, children) => {
 			switch (charat(value, charat(value, 14) === 45 ? 18 : 11)) {
 				// (inline-)?fle(x)
 				case 120:
-					return replace(value, /(.+:)([^;\s!]+)(;|(\s+)?!.+)?/, function (_, a, b, c) { return a + WEBKIT + (charat(value, 14) === 45 ? 'inline-' : '') + 'box' + (c = c || '') + a + WEBKIT + b + c + a + MS + b + 'box' + c }) + value
+					return replace(replace(value, 'flex', 'box'), ':', ':' + WEBKIT) + replace(value, ':', ':' + WEBKIT) + replace(replace(value, 'flex', 'flexbox'), ':', ':' + MS) + value
 				// (inline-)?gri(d)
 				case 100:
 					return replace(value, ':', ':' + MS) + value
