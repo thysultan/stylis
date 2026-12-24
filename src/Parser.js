@@ -1,6 +1,6 @@
 import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, prev, next, peek, token, caret, slice, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -34,11 +34,13 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 	var ampersand = 1
 	var parens = 0
 	var character = 0
+	var mark = 0
 	var type = ''
 	var props = rules
 	var children = rulesets
 	var reference = rule
 	var characters = type
+	var selector = type
 
 	while (scanning)
 		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
@@ -70,7 +72,13 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// \t \n \r \s
 			case 9: case 10: case 13: case 32:
-				characters += whitespace(previous, parens)
+				if (parens > 0) {
+					// values stay as written, so the trimmed selector is collected separately
+					selector += substr(characters, mark, strlen(characters)), mark = caret() - 1, whitespace(previous)
+					selector += previous === 40 || previous === 44 || peek() === 41 || peek() === 44 ? '' : ' '
+					mark = strlen(characters += slice(mark, caret()))
+				} else
+					characters += whitespace(previous)
 				break
 			// \
 			case 92:
@@ -89,7 +97,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// {
 			case 123 * variable:
-				points[index++] = strlen(characters) * ampersand
+				points[index++] = (strlen(characters) - mark + strlen(selector)) * ampersand
 			// } ; \0
 			case 125 * variable: case 59: case 0:
 				if (parens > 0 && character) {
@@ -108,6 +116,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 					case 59: if (type !== LAYER) characters += ';'
 					// { rule/at-rule
 					default:
+						if (mark) characters = selector + substr(characters, mark, strlen(characters))
 						append(reference = ruleset(characters, root, parent, index, offset, rules, points, type, props = [], children = [], length, rulesets), rulesets)
 
 						if (character === 123)
@@ -131,7 +140,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 							}
 				}
 
-				index = offset = property = 0, variable = ampersand = 1, type = characters = '', length = pseudo
+				index = offset = property = mark = 0, variable = ampersand = 1, type = characters = selector = '', length = pseudo
 				break
 			default:
 				if (variable < 1)
@@ -148,7 +157,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 					// ,
 					case 44:
 						if (parens > 0) break
-						points[index++] = (strlen(characters) - 1) * ampersand, ampersand = 1
+						points[index++] = (strlen(characters) - 1 - mark + strlen(selector)) * ampersand, ampersand = 1
 						break
 					// @
 					case 64:
