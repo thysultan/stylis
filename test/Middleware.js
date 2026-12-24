@@ -50,6 +50,15 @@ describe('Middleware', () => {
     ].join(''))
   })
 
+  test('namespace escaped selectors', () => {
+    const scope = value => serialize(compile(value), middleware([namespace, stringify]))
+
+    expect(scope(String.raw`.u .a\:b{c:d;}`)).to.equal(String.raw`.a\:b.u.u{c:d;}`)
+    expect(scope(String.raw`.u .w-\[1px\] .z{c:d;}`)).to.equal(String.raw`.w-\[1px\].u .z.u{c:d;}`)
+    expect(scope(String.raw`.u .\31 a .z{c:d;}`)).to.equal(String.raw`.\31 a.u .z.u{c:d;}`)
+    expect(scope(String.raw`.u .a\:global(b){c:d;}`)).to.equal(String.raw`.a\:global.u(b){c:d;}`)
+  })
+
   test('comments', () => {
     expect(serialize(compile(`/*@noflip*/ .user{//noflip\n\n}`), middleware([value => value.type === 'comm' ? 'color:red;' : '', stringify]))).to.deep.equal([
       `color:red;.user{color:red;}`
