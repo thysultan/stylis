@@ -281,12 +281,15 @@ export const tokenizer = (children) => {
  * @return {string}
  */
 export const escaping = (index, count) => {
-	while (--count && next())
-		// not 0-9 A-F a-f
-		if (character < 48 || character > 102 || (character > 57 && character < 65) || (character > 70 && character < 97))
-			break
+	// 0-9 A-F a-f
+	while (--count && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
+		next()
 
-	return slice(index, caret() + (count < 6 && peek() == 32 && next() == 32))
+	// a character that isn't a hex digit, or the whitespace that ends the digits
+	if (count === 6 || token(peek()) === 5)
+		next()
+
+	return slice(index, position)
 }
 
 /**
@@ -340,28 +343,10 @@ export const commenter = (type, index) => {
  * @return {string}
  */
 export const identifier = (index) => {
-	// tokenizer() has already read the first character
-	if (character === 92)
-		escape()
-
-	while (!token(peek()))
-		if (next() === 92)
-			escape()
+	do
+		if (character === 92)
+			escaping(index, 7)
+	while (!token(peek()) && next())
 
 	return slice(index, position)
-}
-
-/**
- * Reads the rest of an escape: up to six hex digits and one whitespace, or any single character.
- */
-const escape = () => {
-	var end = position + 6
-	var index = position
-
-	// 0-9 A-F a-f
-	while (position < end && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
-		next()
-
-	if (index === position || token(peek()) === 5)
-		next()
 }

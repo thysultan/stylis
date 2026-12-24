@@ -266,6 +266,23 @@ describe('Parser', () => {
     ].join(''))
   });
 
+  test('escaped hex codes at the end of selector identifiers', () => {
+    expect(
+      stylis(`
+        &.\\61{color:red;}
+        &.\\61:hover{color:blue;}
+        &.\\61,&.b{color:green;}
+        &.\\61
+          .b{color:yellow;}
+      `)
+    ).to.equal([
+      '.user.\\61{color:red;}',
+      '.user.\\61:hover{color:blue;}',
+      '.user.\\61,.user.b{color:green;}',
+      '.user.\\61\n .b{color:yellow;}'
+    ].join(''))
+  })
+
   test('double spaces after escaped hex codes in selector identifiers', () => {
     expect(
       stylis(`
