@@ -1328,6 +1328,28 @@ describe('Parser', () => {
       `)
     ).to.equal(`@media print{@layer base{@layer layout;}}`);
 
+    expect(stylis(`@layer{}`)).to.equal(`@layer{}`);
+
+    expect(stylis(`@layer /**/ {}`)).to.equal(`@layer {}`);
+
+    expect(
+      stylis(`
+        @layer {
+          .title {}
+        }
+      `)
+    ).to.equal(`@layer{}`);
+
+    expect(
+      stylis(`
+        @media print {
+          @layer {
+            @layer {}
+          }
+        }
+      `)
+    ).to.equal(`@media print{@layer{@layer{}}}`);
+
     expect(
       stylis(`
         @layer a\\; {}
