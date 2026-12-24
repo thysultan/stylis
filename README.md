@@ -78,7 +78,7 @@ compile('--foo:unset;') === [{value: '--foo:unset;', type: 'decl', props: '--foo
 ### Tokenize
 
 ```js
-tokenize('h1 h2 h3 [h4 h5] fn(args) "a b c"') === ['h1', 'h2', 'h3', '[h4 h5]', 'fn', '(args)', '"a b c"']
+tokenize('h1 h2 h3 [h4 h5] fn(args) "a b c"') === ['h1', ' ', 'h2', ' ', 'h3', ' ', '[h4 h5]', ' ', 'fn', '(args)', ' ', '"a b c"']
 ```
 
 ### Serialize
@@ -106,7 +106,10 @@ Elements passed to middlewares have a `root` property that is the immediate root
 
 ```js
 serialize(compile('h1{all:unset}'), middleware([(element, index, children) => {
-	assert(children === element.root.children && children[index] === element.children)
+	assert(children[index] === element)
+	// `root` is null for top-level elements
+	if (element.root)
+		assert(children === element.root.children)
 }, stringify])) === 'h1{all:unset;}'
 ```
 
@@ -132,8 +135,9 @@ serialize(compile('h1{all:unset}'), middleware([(element, index, children, callb
 
 ```js
 serialize(compile('h1{all:unset}'), middleware([stringify, (element, index, children) => {
-	assert(element.return === 'h1{all:unset;}')
-}])) === 'h1{all:unset;color:red;}'
+	if (element.type === 'rule')
+		assert(element.return === 'h1{all:unset;}')
+}])) === 'h1{all:unset;}'
 ```
 
 The middlewares in [src/Middleware.js](src/Middleware.js) dive into tangible examples of how you might implement a middleware, alternatively you could also create your own middleware system as `compile` returns all the nessessary structure to fork from.
