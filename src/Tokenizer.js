@@ -1,12 +1,7 @@
 import {DECLARATION} from './Enum.js'
 import {from, trim, strlen, append, assign} from './Utility.js'
 
-export var line = 1
-export var column = 1
-export var length = 0
-export var position = 0
-export var character = 0
-export var characters = ''
+const state = {line: 1, column: 1, length: 0, position: 0, character: 0, characters: ''}
 
 /*
 One digit per ASCII character code. The lower three bits hold the type returned by token(),
@@ -36,7 +31,7 @@ const types = Uint8Array.from('5000000005500500000000000000000054280802218448848
  * @param {number} length
  */
 export const node = (value, root, parent, type, props, children, length, siblings) => {
-	return {value: value, root: root, parent: parent, type: type, props: props, children: children, line: line, column: column, length: length, return: '', siblings: siblings}
+	return {value: value, root: root, parent: parent, type: type, props: props, children: children, line: state.line, column: state.column, length: length, return: '', siblings: siblings}
 }
 
 /**
@@ -62,45 +57,45 @@ export const lift = (root) => {
  * @return {number}
  */
 export const char = () => {
-	return character
+	return state.character
 }
 
 /**
  * @return {number}
  */
 export const prev = () => {
-	character = position > 0 ? characters.charCodeAt(--position) : 0
+	state.character = state.position > 0 ? state.characters.charCodeAt(--state.position) : 0
 
-	if (column--, character === 10)
-		column = 1, line--
+	if (state.column--, state.character === 10)
+		state.column = 1, state.line--
 
-	return character
+	return state.character
 }
 
 /**
  * @return {number}
  */
 export const next = () => {
-	character = position < length ? characters.charCodeAt(position++) : 0
+	state.character = state.position < state.length ? state.characters.charCodeAt(state.position++) : 0
 
-	if (column++, character === 10)
-		column = 1, line++
+	if (state.column++, state.character === 10)
+		state.column = 1, state.line++
 
-	return character
+	return state.character
 }
 
 /**
  * @return {number}
  */
 export const peek = () => {
-	return characters.charCodeAt(position) | 0
+	return state.characters.charCodeAt(state.position) | 0
 }
 
 /**
  * @return {number}
  */
 export const caret = () => {
-	return position
+	return state.position
 }
 
 /**
@@ -109,7 +104,7 @@ export const caret = () => {
  * @return {string}
  */
 export const slice = (begin, end) => {
-	return characters.slice(begin, end)
+	return state.characters.slice(begin, end)
 }
 
 /**
@@ -125,13 +120,13 @@ export const word = (type) => {
  * @return {string}
  */
 export const words = (index) => {
-	var end = position
+	var end = state.position
 
-	while (end < length && word(characters.charCodeAt(end)))
+	while (end < state.length && word(state.characters.charCodeAt(end)))
 		end++
 
 	// runs never span lines
-	column += end - position, character = characters.charCodeAt((position = end) - 1)
+	state.column += end - state.position, state.character = state.characters.charCodeAt((state.position = end) - 1)
 
 	return slice(index, end)
 }
@@ -141,7 +136,7 @@ export const words = (index) => {
  * @return {number}
  */
 const look = (index) => {
-	return characters.charCodeAt(index) | 0
+	return state.characters.charCodeAt(index) | 0
 }
 
 /**
@@ -151,14 +146,14 @@ const look = (index) => {
  * @return {object?}
  */
 export const declare = (root, parent, siblings) => {
-	var begin = position - 1
-	var index = position
+	var begin = state.position - 1
+	var index = state.position
 	var depth = 0
 	var type = 0
 	var value = ''
 
 	// class and id selectors
-	if (character === 46 || character === 35)
+	if (state.character === 46 || state.character === 35)
 		return null
 
 	while (word(type = look(index)))
@@ -197,7 +192,7 @@ export const declare = (root, parent, siblings) => {
 				// ; }
 				case 59: case 125:
 					if (depth || !strlen(value += slice(start, index))) return null
-					column += ++index - position, position = index, character = type
+					state.column += ++index - state.position, state.position = index, state.character = type
 					return append(node(type > 59 || strlen(value) + colon + 2 < index ? slice(begin, colon + 1) + value + ';' : slice(begin, index), root, parent, DECLARATION, slice(begin, colon), value, colon - begin, siblings), siblings)
 				default:
 					return null
@@ -217,7 +212,7 @@ export const token = (type) => {
  * @return {any[]}
  */
 export const alloc = (value) => {
-	return line = column = 1, length = strlen(characters = value), position = 0, []
+	return state.line = state.column = 1, state.length = strlen(state.characters = value), state.position = 0, []
 }
 
 /**
@@ -225,7 +220,7 @@ export const alloc = (value) => {
  * @return {any}
  */
 export const dealloc = (value) => {
-	return characters = '', value
+	return state.characters = '', value
 }
 
 /**
@@ -233,7 +228,7 @@ export const dealloc = (value) => {
  * @return {string}
  */
 export const delimit = (type) => {
-	return trim(slice(position - 1, delimiter(type === 91 ? type + 2 : type === 40 ? type + 1 : type)))
+	return trim(slice(state.position - 1, delimiter(type === 91 ? type + 2 : type === 40 ? type + 1 : type)))
 }
 
 /**
@@ -249,13 +244,13 @@ export const tokenize = (value) => {
  * @return {string}
  */
 export const whitespace = (type) => {
-	while (character = peek())
-		if (character < 33)
+	while (state.character = peek())
+		if (state.character < 33)
 			next()
 		else
 			break
 
-	return token(type) > 2 || token(character) > 3 ? '' : ' '
+	return token(type) > 2 || token(state.character) > 3 ? '' : ' '
 }
 
 /**
@@ -264,12 +259,12 @@ export const whitespace = (type) => {
  */
 export const tokenizer = (children) => {
 	while (next())
-		switch (token(character)) {
-			case 0: append(identifier(position - 1), children)
+		switch (token(state.character)) {
+			case 0: append(identifier(state.position - 1), children)
 				break
-			case 2: append(delimit(character), children)
+			case 2: append(delimit(state.character), children)
 				break
-			default: append(from(character), children)
+			default: append(from(state.character), children)
 		}
 
 	return children
@@ -283,7 +278,7 @@ export const tokenizer = (children) => {
 export const escaping = (index, count) => {
 	while (--count && next())
 		// not 0-9 A-F a-f
-		if (character < 48 || character > 102 || (character > 57 && character < 65) || (character > 70 && character < 97))
+		if (state.character < 48 || state.character > 102 || (state.character > 57 && state.character < 65) || (state.character > 70 && state.character < 97))
 			break
 
 	return slice(index, caret() + (count < 6 && peek() == 32 && next() == 32))
@@ -295,14 +290,14 @@ export const escaping = (index, count) => {
  */
 export const delimiter = (type) => {
 	while (next())
-		switch (character) {
+		switch (state.character) {
 			// ] ) " '
 			case type:
-				return position
+				return state.position
 			// " '
 			case 34: case 39:
 				if (type !== 34 && type !== 39)
-					delimiter(character)
+					delimiter(state.character)
 				break
 			// (
 			case 40:
@@ -315,7 +310,7 @@ export const delimiter = (type) => {
 				break
 		}
 
-	return position
+	return state.position
 }
 
 /**
@@ -326,13 +321,13 @@ export const delimiter = (type) => {
 export const commenter = (type, index) => {
 	while (next())
 		// //
-		if (type + character === 47 + 10)
+		if (type + state.character === 47 + 10)
 			break
 		// /*
-		else if (type + character === 42 + 42 && peek() === 47)
+		else if (type + state.character === 42 + 42 && peek() === 47)
 			break
 
-	return '/*' + slice(index, position - 1) + '*' + from(type === 47 ? type : next())
+	return '/*' + slice(index, state.position - 1) + '*' + from(type === 47 ? type : next())
 }
 
 /**
@@ -343,5 +338,5 @@ export const identifier = (index) => {
 	while (!token(peek()))
 		next()
 
-	return slice(index, position)
+	return slice(index, state.position)
 }
