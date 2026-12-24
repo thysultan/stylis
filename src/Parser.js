@@ -57,7 +57,8 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 			// (
 			case 40:
 				if (previous != 108 && charat(characters, length - 1) == 58) parens++, characters += '('
-				else characters += delimit(character)
+				// leaves ) as the previous character
+				else characters += delimit(character++)
 				break
 			// )
 			case 41:
@@ -69,11 +70,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// \t \n \r \s
 			case 9: case 10: case 13: case 32:
-				if (parens > 0) {
-					characters += from(character)
-					break
-				}
-				characters += whitespace(previous)
+				characters += whitespace(previous, parens)
 				break
 			// \
 			case 92:

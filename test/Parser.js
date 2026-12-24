@@ -24,7 +24,39 @@ describe('Parser', () => {
           1px
         );
      `)
-    ).to.equal(`.user{height:calc( 100vh - 1px );height:calc(\n      100vh -\n          1px\n        );}`)
+    ).to.equal(`.user{height:calc(100vh - 1px);height:calc(100vh - 1px);}`)
+  })
+
+  test('whitespace inside functions (#306)', () => {
+    expect(
+      stylis(`
+        color:rgba( 0, 0 , 0, .5 );
+        background:repeating-linear-gradient(
+          -45deg,
+          rgba(0,  0,  0,  .5),
+          red   5px
+        );
+        background:image-set(url(a.png) 1x, "a , ( b.png" 2x);
+        background:image-set(
+          url(a.png) 1x,
+          "a , ( b.png" 2x
+        );
+        width:calc( (1px + 2px) * 3 );
+        color:color-mix(in srgb, hsl(0, 0%, 50%), red);
+        color:color-mix(
+          in srgb, hsl(0, 0%, 50%), red
+        );
+     `)
+    ).to.equal([
+      `.user{color:rgba(0,0,0,.5);`,
+      `background:repeating-linear-gradient(-45deg,rgba(0,0,0,.5),red 5px);`,
+      `background:image-set(url(a.png) 1x,"a , ( b.png" 2x);`,
+      `background:image-set(url(a.png) 1x,"a , ( b.png" 2x);`,
+      `width:calc((1px + 2px) * 3);`,
+      // functions that end with l are copied as they are
+      `color:color-mix(in srgb,hsl(0, 0%, 50%),red);`,
+      `color:color-mix(in srgb,hsl(0, 0%, 50%),red);}`
+    ].join(''))
   })
 
   test('at-rules', () => {
@@ -135,7 +167,7 @@ describe('Parser', () => {
       stylis(`
         background-image: image-set(url(${urlOneX}) 1x, url(${urlTwoX}) 2x);
      `)
-    ).to.equal(`.user{background-image:image-set(url(${urlOneX}) 1x, url(${urlTwoX}) 2x);}`)
+    ).to.equal(`.user{background-image:image-set(url(${urlOneX}) 1x,url(${urlTwoX}) 2x);}`)
   })
 
   test('& in a string', () => {
@@ -162,9 +194,9 @@ describe('Parser', () => {
         }
      `, '.parent .child')
     ).to.equal([
-      `:is(.parent .child:hover, .other:hover .parent .child, [href="a&b"]) .target{color:red;}`,
-      `:where(.parent .child:focus, .other:focus .parent .child) .target{color:blue;}`,
-      `:has(> .parent .child, + .parent .child){color:green;}`
+      `:is(.parent .child:hover,.other:hover .parent .child,[href="a&b"]) .target{color:red;}`,
+      `:where(.parent .child:focus,.other:focus .parent .child) .target{color:blue;}`,
+      `:has(> .parent .child,+ .parent .child){color:green;}`
     ].join(''))
   })
 
@@ -241,6 +273,7 @@ describe('Parser', () => {
         &.\\@example\\.com{color:blue;}
         &.owner\\/founder{color:green;}
         &.discount\\%  {color:purple;}
+        &:is(.card\\, .label, .card\\( .label){color:red;}
      `)
     ).to.equal([
       '.user.B\\&W{color:red;}',
@@ -248,7 +281,9 @@ describe('Parser', () => {
       '.user.owner\\/founder{color:green;}',
       // while double spaces after escaped hex codes need to be preserved,
       // after an escaped character / code point it need not be preserved
-      '.user.discount\\%{color:purple;}'
+      '.user.discount\\%{color:purple;}',
+      // an escaped comma or parenthesis does not make the following combinator redundant
+      '.user:is(.card\\, .label,.card\\( .label){color:red;}'
     ].join(''))
   });
 
@@ -272,6 +307,7 @@ describe('Parser', () => {
         &.endsWith\\0000A9  a.childNode{color:green;}
         &.endsWith\\AE  a.childNode{color:yellow;}
         &.Q\\000026A  a.childNode{color:purple;}
+        &:is(.card\\2c  .label , .card\\2c ){color:red;}
      `)
     ).to.equal([
       // next rules are important because the hex digits terminating space
@@ -281,6 +317,7 @@ describe('Parser', () => {
       // max 6 hex chars in escape sequence - whitespace after 7th char
       // is just normal whitespace and can be collapsed
       '.user.Q\\000026A a.childNode{color:purple;}',
+      '.user:is(.card\\2c  .label,.card\\2c ){color:red;}',
     ].join(''))
   });
 
@@ -618,12 +655,17 @@ describe('Parser', () => {
       stylis(`
         background:url(http://url.com/});
         background:url(http://url.com//1234) '('; // sdsd
+        background:url( a.png );
+        background:url(
+          a.png );
         background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAAABCAIAAADsEU8HAAAACXBIW` +
           `XMAAAsTAAALEwEAmpwYAAAAIklEQVQI12P8//8/Aw4wbdq0rKysAZG1trbGJXv06FH8sgDIJBbBfp+hFAAAAABJRU5ErkJggg==");`
       )
     ).to.equal([
       `.user{background:url(http://url.com/});`,
       `background:url(http://url.com//1234) '(';`,
+      `background:url( a.png );`,
+      `background:url(\n          a.png );`,
       `background:url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEYAAAABCAIAAADsEU8HAAAACXBIW`,
       `XMAAAsTAAALEwEAmpwYAAAAIklEQVQI12P8//8/Aw4wbdq0rKysAZG1trbGJXv06FH8sgDIJBbBfp+hFAAAAABJRU5ErkJggg==");}`
     ].join(''))
@@ -731,7 +773,7 @@ describe('Parser', () => {
           display: none
         }
       `)
-    ).to.equal(`h1:matches([href="https://css-tricks.com?a=1&b=2"], .user){display:none;}`)
+    ).to.equal(`h1:matches([href="https://css-tricks.com?a=1&b=2"],.user){display:none;}`)
   })
 
   test('@keyframes', () => {
@@ -830,7 +872,7 @@ describe('Parser', () => {
           linear-gradient(0deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)),
           url(/static/background.svg);
       }
-     `)).to.equal(`.user html{background:linear-gradient(0deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)),url(/static/background.svg);}`)
+     `)).to.equal(`.user html{background:linear-gradient(0deg,rgba(255,255,255,0.8),rgba(255,255,255,0.8)),url(/static/background.svg);}`)
   })
 
   test('nesting selector multiple levels', () => {
@@ -1142,6 +1184,10 @@ describe('Parser', () => {
         --cdo-not-top-level: (<!--);
         --cdc-not-top-level: (-->);
         --ampersand-preserved: foo & bar;
+        --empty-fallback: var(--foo, );
+        --empty-fallback: var(
+          --foo,
+        );
       `)
     ).to.equal(`.user{` + [
       `--braces:{};`,
@@ -1153,7 +1199,9 @@ describe('Parser', () => {
       `--curly-not-top-level:foo({bar});`,
       `--cdo-not-top-level:(<!--);`,
       `--cdc-not-top-level:(-->);`,
-      `--ampersand-preserved:foo & bar;`
+      `--ampersand-preserved:foo & bar;`,
+      `--empty-fallback:var(--foo,);`,
+      `--empty-fallback:var(--foo,);`
     ].join('') +'}')
 
     expect(serialize(compile(`.foo { --bar: var(--baz) } .bar{--foo: {} } .foo {--min-height: 66px }`), stringify)).to.equal([
