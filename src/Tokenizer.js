@@ -343,13 +343,14 @@ export const commenter = (type, index) => {
  * @return {string}
  */
 export const identifier = (index) => {
-	// tokenizer() has already read the first character
-	if (character === 92)
-		escaping(index, 7)
+	var value = ''
 
-	while (!token(peek()))
-		if (next() === 92)
+	// the first character has already been read
+	do {
+		if (character === 92)
 			escaping(index, 7)
+		value = words(index)
+	} while (!token(peek()) && next())
 
-	return slice(index, position)
+	return value
 }
