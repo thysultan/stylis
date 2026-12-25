@@ -281,12 +281,15 @@ export const tokenizer = (children) => {
  * @return {string}
  */
 export const escaping = (index, count) => {
-	while (--count && next())
-		// not 0-9 A-F a-f
-		if (character < 48 || character > 102 || (character > 57 && character < 65) || (character > 70 && character < 97))
-			break
+	// 0-9 A-F a-f
+	while (--count && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
+		next()
 
-	return slice(index, caret() + (count < 6 && peek() == 32 && next() == 32))
+	// a character that isn't a hex digit, or the whitespace that ends the digits
+	if (count === 6 || token(peek()) === 5)
+		next()
+
+	return slice(index, position)
 }
 
 /**
@@ -340,8 +343,14 @@ export const commenter = (type, index) => {
  * @return {string}
  */
 export const identifier = (index) => {
-	while (!token(peek()))
-		next()
+	var value = ''
 
-	return slice(index, position)
+	// the first character has already been read
+	do {
+		if (character === 92)
+			escaping(index, 7)
+		value = words(index)
+	} while (!token(peek()) && next())
+
+	return value
 }
