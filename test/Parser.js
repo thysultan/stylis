@@ -199,6 +199,10 @@ describe('Parser', () => {
     ).to.equal(`.user{--x:;--y:;}`)
 
     expect(
+      serialize(compile(`.a{--x:}.b{--y: }.c{--z:{a:b}}.d{color:red;}`), stringify)
+    ).to.equal(`.a{--x:;}.b{--y:;}.c{--z:{a:b};}.d{color:red;}`)
+
+    expect(
       serialize(compile(`@keyframes foo{from{--x:red;}to{--x:;}}`), stringify)
     ).to.equal(`@keyframes foo{from{--x:red;}to{--x:;}}`)
 
