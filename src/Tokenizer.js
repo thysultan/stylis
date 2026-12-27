@@ -277,11 +277,12 @@ export const tokenizer = (children) => {
 
 /**
  * @param {number} index
- * @param {number} count
  * @return {string}
  */
-export const escaping = (index, count) => {
-	// 0-9 A-F a-f
+export const escaping = (index) => {
+	var count = 7
+
+	// up to six of 0-9 A-F a-f
 	while (--count && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
 		next()
 
@@ -348,7 +349,7 @@ export const identifier = (index) => {
 	// the first character has already been read
 	do {
 		if (character === 92)
-			escaping(index, 7)
+			escaping(index)
 		value = words(index)
 	} while (!token(peek()) && next())
 

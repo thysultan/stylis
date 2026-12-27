@@ -77,7 +77,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// \
 			case 92:
-				characters += escaping(caret() - 1, 7)
+				characters += escaping(caret() - 1)
 				continue
 			// /
 			case 47:
