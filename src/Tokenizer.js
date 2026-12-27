@@ -68,18 +68,6 @@ export const char = () => {
 /**
  * @return {number}
  */
-export const prev = () => {
-	character = position > 0 ? characters.charCodeAt(--position) : 0
-
-	if (column--, character === 10)
-		column = 1, line--
-
-	return character
-}
-
-/**
- * @return {number}
- */
 export const next = () => {
 	character = position < length ? characters.charCodeAt(position++) : 0
 

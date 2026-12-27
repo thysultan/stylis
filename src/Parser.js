@@ -1,6 +1,6 @@
 import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, prev, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -94,7 +94,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 			case 123 * variable:
 				points[index++] = strlen(characters) * ampersand
 			// } ; \0
-			case 125 * variable: case 59: case 0:
+			case variable < 0 ? 0 : 125: case 59: case 0:
 				if (parens > 0 && character) {
 					characters += from(character)
 					break
@@ -137,11 +137,11 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				index = offset = property = 0, variable = ampersand = 1, type = characters = '', length = pseudo
 				break
 			default:
-				if (variable < 1)
-					if (character == 123)
-						--variable
-					else if (character == 125 && variable++ == 0 && prev() == 125)
-						continue
+				// braces inside a custom property
+				if (character === 123)
+					variable--
+				else if (character === 125)
+					variable++
 
 				switch (characters += from(character), character * variable) {
 					// &
