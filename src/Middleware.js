@@ -1,6 +1,6 @@
 import {MS, MOZ, WEBKIT, RULESET, KEYFRAMES, DECLARATION} from './Enum.js'
 import {match, charat, substr, strlen, sizeof, replace, combine, filter, assign} from './Utility.js'
-import {copy, lift, tokenize} from './Tokenizer.js'
+import {copy, lift, token, tokenize} from './Tokenizer.js'
 import {serialize} from './Serializer.js'
 import {prefix} from './Prefixer.js'
 
@@ -87,8 +87,11 @@ export const namespace = (element) => {
 						case 12:
 							return substr(value, 1, strlen(value))
 						// \0 ( + > ~
-						case 0: case 40: case 43: case 62: case 126:
+						case 0: case 40:
 							return value
+						// + > ~ after the root
+						case 43: case 62: case 126:
+							return index === 1 || index === 2 && children[1] === ' ' ? element + value : value
 						// :
 						case 58:
 							if (children[++index] === 'global')
@@ -98,10 +101,9 @@ export const namespace = (element) => {
 							return index === 1 ? '' : value
 						default:
 							switch (index) {
-								// a combinator needs the root in front of it
 								case 0: element = value
-									return sizeof(children) > 1 && !/^ ?[+>~]/.test(children[1] + children[2]) ? '' : value
-								case 2: if (!/^[+>~]/.test(children[1])) value += element
+									return sizeof(children) > 1 ? '' : value
+								case 2: if (token(charat(children[1], 0)) !== 4) value += element
 								default:
 									return index === sizeof(children) - 1 ? value + element : value
 							}
