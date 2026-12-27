@@ -51,12 +51,21 @@ describe('Middleware', () => {
   })
 
   test('namespace escaped selectors', () => {
-    const scope = value => serialize(compile(value), middleware([namespace, stringify]))
+    expect(serialize(compile(`.user .a\\:b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.a\\:b.user.user{color:red;}`
+    ].join(''))
 
-    expect(scope(String.raw`.u .a\:b{c:d;}`)).to.equal(String.raw`.a\:b.u.u{c:d;}`)
-    expect(scope(String.raw`.u .w-\[1px\] .z{c:d;}`)).to.equal(String.raw`.w-\[1px\].u .z.u{c:d;}`)
-    expect(scope(String.raw`.u .\31 a .z{c:d;}`)).to.equal(String.raw`.\31 a.u .z.u{c:d;}`)
-    expect(scope(String.raw`.u .a\:global(b){c:d;}`)).to.equal(String.raw`.a\:global.u(b){c:d;}`)
+    expect(serialize(compile(`.user .w-\\[1px\\] .b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.w-\\[1px\\].user .b.user{color:red;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user .\\31 a .b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.\\31 a.user .b.user{color:red;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user .a\\:global(b){color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.a\\:global.user(b){color:red;}`
+    ].join(''))
   })
 
   test('comments', () => {

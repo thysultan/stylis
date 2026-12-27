@@ -12,11 +12,22 @@ describe('Tokenizer', () => {
   })
 
   test('tokenize escapes', () => {
-    expect(tokenize(String.raw`.a\:b .c`)).to.deep.equal([String.raw`.a\:b`, ' ', '.c'])
-    expect(tokenize(String.raw`.w-\[1px\]`)).to.deep.equal([String.raw`.w-\[1px\]`])
+    expect(tokenize(`.a\\:b .c`)).to.deep.equal([
+      `.a\\:b`, ' ', '.c'
+    ])
+
+    expect(tokenize(`.w-\\[1px\\]`)).to.deep.equal([
+      `.w-\\[1px\\]`
+    ])
+
     // one whitespace after the hex digits belongs to the escape
-    expect(tokenize(String.raw`.\31 a .b`)).to.deep.equal([String.raw`.\31 a`, ' ', '.b'])
-    // an escape has at most six hex digits
-    expect(tokenize(String.raw`.\0000311 a`)).to.deep.equal([String.raw`.\0000311`, ' ', 'a'])
+    expect(tokenize(`.\\31 a .b`)).to.deep.equal([
+      `.\\31 a`, ' ', '.b'
+    ])
+
+    // max 6 hex chars in escape sequence
+    expect(tokenize(`.\\0000311 a`)).to.deep.equal([
+      `.\\0000311`, ' ', 'a'
+    ])
   })
 })
