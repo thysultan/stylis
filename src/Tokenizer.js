@@ -1,5 +1,5 @@
 import {DECLARATION} from './Enum.js'
-import {from, trim, strlen, append, assign} from './Utility.js'
+import {from, trim, charat, strlen, append, assign} from './Utility.js'
 
 export var line = 1
 export var column = 1
@@ -7,6 +7,9 @@ export var length = 0
 export var position = 0
 export var character = 0
 export var characters = ''
+// one byte per character, 127 for non-ascii, two zeros past the end
+var codes = new Uint8Array(1024)
+const encoder = typeof TextEncoder === 'function' && TextEncoder.prototype.encodeInto && new TextEncoder()
 
 /*
 One digit per ASCII character code. The lower three bits hold the type returned by token(),
@@ -69,7 +72,8 @@ export const char = () => {
  * @return {number}
  */
 export const prev = () => {
-	character = position > 0 ? characters.charCodeAt(--position) : 0
+	character = position > 0 ? codes[--position] : 0
+	if (character > 126) character = characters.charCodeAt(position)
 
 	if (column--, character === 10)
 		column = 1, line--
@@ -81,7 +85,8 @@ export const prev = () => {
  * @return {number}
  */
 export const next = () => {
-	character = position < length ? characters.charCodeAt(position++) : 0
+	character = position < length ? codes[position++] : 0
+	if (character > 126) character = characters.charCodeAt(position - 1)
 
 	if (column++, character === 10)
 		column = 1, line++
@@ -93,7 +98,7 @@ export const next = () => {
  * @return {number}
  */
 export const peek = () => {
-	return characters.charCodeAt(position) | 0
+	return codes[position]
 }
 
 /**
@@ -127,11 +132,11 @@ export const word = (type) => {
 export const words = (index) => {
 	var end = position
 
-	while (end < length && word(characters.charCodeAt(end)))
+	while (end < length && word(codes[end]))
 		end++
 
 	// runs never span lines
-	column += end - position, character = characters.charCodeAt((position = end) - 1)
+	column += end - position, character = codes[(position = end) - 1]
 
 	return slice(index, end)
 }
@@ -141,7 +146,7 @@ export const words = (index) => {
  * @return {number}
  */
 const look = (index) => {
-	return characters.charCodeAt(index) | 0
+	return codes[index]
 }
 
 /**
@@ -217,7 +222,16 @@ export const token = (type) => {
  * @return {any[]}
  */
 export const alloc = (value) => {
-	return line = column = 1, length = strlen(characters = value), position = 0, []
+	line = column = 1, length = strlen(characters = value), position = 0
+	// spare bytes, so that non-ascii chunks always write more bytes than characters
+	if (codes.length < length + 4) codes = new Uint8Array(length + 4)
+	// native copies, except for short or non-ascii chunks
+	for (var index = 0; index < length; index += 4096)
+		if (value = slice(index, index + 4096), !encoder || strlen(value) < 32 || encoder.encodeInto(value, codes.subarray(index)).written > strlen(value))
+			for (var i = strlen(value); i--;)
+				codes[index + i] = Math.min(charat(value, i), 127)
+	codes[length] = codes[length + 1] = 0
+	return []
 }
 
 /**

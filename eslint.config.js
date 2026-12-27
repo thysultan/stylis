@@ -11,7 +11,8 @@ export default [
 		languageOptions: {
 			// The published sources stay within ES2016 syntax.
 			ecmaVersion: 2016,
-			sourceType: 'module'
+			sourceType: 'module',
+			globals: {TextEncoder: 'readonly'}
 		},
 		rules: {
 			'indent': ['error', 'tab', {SwitchCase: 1}],
