@@ -50,6 +50,24 @@ describe('Middleware', () => {
     ].join(''))
   })
 
+  test('namespace escaped selectors', () => {
+    expect(serialize(compile(`.user .a\\:b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.a\\:b.user.user{color:red;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user .w-\\[1px\\] .b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.w-\\[1px\\].user .b.user{color:red;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user .\\31 a .b{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.\\31 a.user .b.user{color:red;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user .a\\:global(b){color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.a\\:global.user(b){color:red;}`
+    ].join(''))
+  })
+
   test('comments', () => {
     expect(serialize(compile(`/*@noflip*/ .user{//noflip\n\n}`), middleware([value => value.type === 'comm' ? 'color:red;' : '', stringify]))).to.deep.equal([
       `color:red;.user{color:red;}`
