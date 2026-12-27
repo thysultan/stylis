@@ -98,12 +98,12 @@ export const namespace = (element) => {
 							return index === 1 ? '' : value
 						default:
 							switch (index) {
+								// a combinator needs the root in front of it
 								case 0: element = value
-									return sizeof(children) > 1 ? '' : value
-								case index = sizeof(children) - 1: case 2:
-									return index === 2 ? value + element + element : value + element
+									return sizeof(children) > 1 && !/^ ?[+>~]/.test(children[1] + children[2]) ? '' : value
+								case 2: if (!/^[+>~]/.test(children[1])) value += element
 								default:
-									return value
+									return index === sizeof(children) - 1 ? value + element : value
 							}
 					}
 				})

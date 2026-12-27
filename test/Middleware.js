@@ -50,6 +50,16 @@ describe('Middleware', () => {
     ].join(''))
   })
 
+  test('namespace combinators', () => {
+    expect(serialize(compile(`.user{>h1{width:0;} +h1{width:1;} ~h1 h2{width:2;} >h1>h2{width:3;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>h1.user{width:0;}`, `.user+h1.user{width:1;}`, `.user~h1 h2.user{width:2;}`, `.user>h1>h2.user{width:3;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user>:global(.bar){color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar{color:red;}`
+    ].join(''))
+  })
+
   test('namespace escaped selectors', () => {
     expect(serialize(compile(`.user .a\\:b{color:red;}`), middleware([namespace, stringify]))).to.equal([
       `.a\\:b.user.user{color:red;}`
