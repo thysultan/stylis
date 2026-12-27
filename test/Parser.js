@@ -1074,6 +1074,20 @@ describe('Parser', () => {
     ).to.equal(`@container (min-width: 400px){.user div{border-left:1px solid hotpink;}.user span{border-top:none;}}`)
   })
 
+  test('comment between words', () => {
+    expect(
+      stylis(`
+        margin:1px/**/2px/**/-3px;
+        .a/**/.b/**/:hover{color:red;}
+        @media/**/screen/**/and/**/(min-width:1px){color:red;}
+      `)
+    ).to.equal([
+      `.user{margin:1px 2px -3px;}`,
+      `.user .a.b:hover{color:red;}`,
+      `@media screen and (min-width:1px){.user{color:red;}}`
+    ].join(''))
+  })
+
   test('comment - bang at the start (#114)', () => {
     expect(serialize(compile(`/*! test */body{color:red;}`), stringify)).to.equal('body{color:red;}')
   })
