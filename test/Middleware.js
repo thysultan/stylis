@@ -63,8 +63,8 @@ describe('Middleware', () => {
       `.user>li:nth-child(2n).user{width:0;}`, `.user>li:not(.a).user{width:1;}`, `.user>:not(.a) h1.user{width:2;}`
     ].join(''))
 
-    expect(serialize(compile(`.user>:global(.bar){color:red;}`), middleware([namespace, stringify]))).to.equal([
-      `.user>.bar{color:red;}`
+    expect(serialize(compile(`.user{>:global(.bar){width:0;} >:global(.bar):not(.a){width:1;} >h1::part(a){width:2;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar{width:0;}`, `.user>.bar:not(.a){width:1;}`, `.user>h1::part(a){width:2;}`
     ].join(''))
   })
 

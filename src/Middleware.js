@@ -91,7 +91,8 @@ export const namespace = (element) => {
 							return value
 						// (
 						case 40:
-							return children[0] || index < sizeof(children) - 1 ? value : value + element
+							// nothing can follow a pseudo-element like ::part(), and :global() stays without the root
+							return children[0] || index < sizeof(children) - 1 || match(children[index - 3], /^[:\f]/) ? value : value + element
 						// + > ~
 						case 43: case 62: case 126:
 							// keep the root in front, an empty first child marks that it's already printed
