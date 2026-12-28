@@ -105,7 +105,8 @@ export const slice = (begin, end) => {
  * @return {boolean}
  */
 export const word = (type) => {
-	return types[type] > 7
+	// characters outside of ASCII are plain
+	return !(types[type] < 8)
 }
 
 /**

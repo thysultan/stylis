@@ -1078,11 +1078,14 @@ describe('Parser', () => {
     expect(
       stylis(`
         margin:1px/**/2px/**/-3px;
+        padding:1px/**/.5px;
+        font-family:é/**/b/**/é;
+        animation-name:\\62/**/c;
         .a/**/.b/**/:hover{color:red;}
         @media/**/screen/**/and/**/(min-width:1px){color:red;}
       `)
     ).to.equal([
-      `.user{margin:1px 2px -3px;}`,
+      `.user{margin:1px 2px -3px;padding:1px .5px;font-family:é b é;animation-name:\\62  c;}`,
       `.user .a.b:hover{color:red;}`,
       `@media screen and (min-width:1px){.user{color:red;}}`
     ].join(''))

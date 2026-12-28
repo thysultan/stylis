@@ -1,6 +1,6 @@
 import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
-import {node, char, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter, slice} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -84,7 +84,10 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if (word(character = previous) && (peek() === 40 || word(peek()) && peek() !== 35 && peek() !== 46) || token(previous) == 5 && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
+						if ((word(previous) || previous === 92) && (peek() === 46 ? slice(caret(), caret() + 2) >= 0 : word(peek()) && peek() !== 35 || peek() === 40 || peek() === 92 || previous === 92 && token(peek()) === 5) || token(previous) == 5 && !parens && strlen(characters))
+							// the first space only ends a hex escape
+							characters += previous === 92 ? '  ' : ' '
+						else character = previous
 						break
 					default:
 						characters += '/'
