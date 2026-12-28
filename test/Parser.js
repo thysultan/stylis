@@ -1088,6 +1088,13 @@ describe('Parser', () => {
     ].join(''))
   })
 
+  test('comment in pseudo-selector arguments (#310)', () => {
+    const element = compile(`tr:not(:first-child/* comm */) {border-top-width:1px;}`)
+
+    expect(element.map(({value}) => value)).to.deep.equal([`/* comm */`, `tr:not(:first-child)`])
+    expect(serialize(element, stringify)).to.equal(`tr:not(:first-child){border-top-width:1px;}`)
+  })
+
   test('comment - bang at the start (#114)', () => {
     expect(serialize(compile(`/*! test */body{color:red;}`), stringify)).to.equal('body{color:red;}')
   })
