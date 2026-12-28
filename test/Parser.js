@@ -287,6 +287,24 @@ describe('Parser', () => {
     ].join(''))
   })
 
+  test('nesting in selectors that end with escaped hex codes', () => {
+    expect(
+      stylis(`
+        &.\\31 {
+          .a{color:red;}
+          & .b,&.c{color:blue;}
+        }
+        &.\\\\31{
+          &.d{color:green;}
+        }
+      `)
+    ).to.equal([
+      '.user.\\31  .a{color:red;}',
+      '.user.\\31  .b,.user.\\31 .c{color:blue;}',
+      '.user.\\\\31.d{color:green;}'
+    ].join(''))
+  })
+
   test('double spaces after escaped hex codes in selector identifiers', () => {
     expect(
       stylis(`

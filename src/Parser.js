@@ -1,5 +1,5 @@
 import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
-import {abs, charat, trim, from, sizeof, strlen, substr, append, replace} from './Utility.js'
+import {abs, charat, trim, from, sizeof, strlen, substr, append, replace, indexof} from './Utility.js'
 import {node, char, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
 
 /**
@@ -189,7 +189,8 @@ export const ruleset = (value, root, parent, index, offset, rules, points, type,
 
 	for (var i = 0, j = 0, k = 0; i < index; ++i)
 		for (var x = 0, y = substr(value, post + 1, post = abs(j = points[i])), z = value; x < size; ++x)
-			if (z = trim(j > 0 ? (rule[x] && rule[x] + ' ') + y : replace(y, /&\f/g, rule[x])))
+			// the first space after a hex escape is part of it
+			if (z = indexof(rule[x], '\\') < 0 ? rule[x] : replace(rule[x], /(^|[^\\])\\[\da-f]{1,6}$/i, '$& '), z = trim(j > 0 ? (z && z + ' ') + y : replace(y, /&\f/g, z)))
 				props[k++] = z
 
 	return node(value, root, parent, offset === 0 ? RULESET : type, props, children, length, siblings)
