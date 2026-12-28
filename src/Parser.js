@@ -77,17 +77,15 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// \
 			case 92:
-				characters += escaping(caret() - 1)
+				// an escape is part of a word
+				characters += escaping(caret() - 1), character = 48
 				continue
 			// /
 			case 47:
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((word(previous) || previous === 92) && (peek() === 46 ? slice(caret(), caret() + 2) >= 0 : word(peek()) && peek() !== 35 || peek() === 40 || peek() === 92 || previous === 92 && token(peek()) === 5) || token(previous) == 5 && !parens && strlen(characters))
-							// the first space only ends a hex escape
-							characters += previous === 92 ? '  ' : ' '
-						else character = previous
+						if (word(character = previous) && (peek() === 46 ? slice(caret(), caret() + 2) >= 0 : word(peek()) && peek() !== 35 || peek() === 40 || peek() === 92) || token(previous) == 5 && !parens && strlen(characters)) characters += ' '
 						break
 					default:
 						characters += '/'

@@ -278,6 +278,9 @@ export const escaping = (index) => {
 	// a character that isn't a hex digit, or the whitespace that ends the digits
 	if (count === 6 || token(peek()) === 5)
 		next()
+	// end the digits here, a removed comment would leave that to whatever follows it
+	else if (peek() === 47)
+		return slice(index, position) + ' '
 
 	return slice(index, position)
 }
