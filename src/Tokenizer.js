@@ -10,10 +10,12 @@ export var characters = ''
 
 /*
 One digit per ASCII character code. The lower three bits hold the type returned by token(),
-and 0 marks the plain characters accepted by word(). The digits come from:
+0 marks the plain characters accepted by word() and @ marks the ones that are also hex digits,
+stored as -8 so that their type is 0 as well. The digits come from:
 
 Array.from({length: 128}, function (_, code) {
 	var value = String.fromCharCode(code)
+	if (/[\da-f]/i.test(value)) return '@' // plain hex digit
 	if (/[\w#%*.-]/.test(value)) return 0 // plain
 	if (/[\0\t\n\r ]/.test(value)) return 5 // whitespace
 	if (/[!+,/>@~;{}]/.test(value)) return 4 // isolate and breakpoint
@@ -23,7 +25,7 @@ Array.from({length: 128}, function (_, code) {
 	return 8
 }).join('')
 */
-const types = Uint8Array.from('58888888855885888888888888888888542080822104400400000000003488484000000000000000000000000002818080000000000000000000000000048448')
+const types = Int8Array.from('588888888558858888888888888888885420808221044004@@@@@@@@@@3488484@@@@@@00000000000000000000281808@@@@@@0000000000000000000048448', value => value < 9 ? value : -8)
 
 /**
  * @param {string} value
@@ -106,7 +108,7 @@ export const slice = (begin, end) => {
  */
 export const word = (type) => {
 	// characters outside of ASCII are plain
-	return !types[type]
+	return !(types[type] > 0)
 }
 
 /**
@@ -272,7 +274,7 @@ export const escaping = (index) => {
 	var count = 7
 
 	// up to six of 0-9 A-F a-f
-	while (--count && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
+	while (--count && types[peek()] < 0)
 		next()
 
 	// end the digits here, a removed comment would leave that to whatever follows it
