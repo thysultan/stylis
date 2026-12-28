@@ -86,10 +86,10 @@ export const namespace = (element) => {
 						// \f
 						case 12:
 							return substr(value, 1, strlen(value))
-						// \0 ( + > ~
+						// \0 (
 						case 0: case 40:
 							return value
-						// + > ~ after the root
+						// + > ~ with the root in front
 						case 43: case 62: case 126:
 							return index === 1 || index === 2 && children[1] === ' ' ? element + value : value
 						// :
