@@ -86,7 +86,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
 						// keep words apart, a dot only starts one when a digit follows it
-						if (word(character = previous) && previous !== 46 ? (peek() === 46 ? slice(caret(), caret() + 2) >= 0 : word(peek()) && peek() !== 35 || peek() === 40 || peek() === 92) : characters && previous < 33) characters += ' '
+						if (word(character = previous) && previous !== 46 ? peek() !== 46 ? peek() !== 35 && word(peek()) || peek() === 40 || peek() === 92 : slice(caret(), caret() + 2) >= 0 : characters && previous < 33) characters += ' '
 						break
 					default:
 						characters += '/'
