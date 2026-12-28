@@ -1,6 +1,6 @@
 import {LAYER, COMMENT, RULESET, DECLARATION} from './Enum.js'
 import {abs, charat, trim, from, sizeof, strlen, substr, append, replace, indexof} from './Utility.js'
-import {node, char, next, peek, token, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter} from './Tokenizer.js'
+import {node, char, next, peek, caret, word, words, alloc, dealloc, delimit, declare, whitespace, escaping, identifier, commenter, slice} from './Tokenizer.js'
 
 /**
  * @param {string} value
@@ -77,14 +77,16 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				break
 			// \
 			case 92:
-				characters += escaping(caret() - 1)
-				continue
+				// an escape is part of a word
+				characters += escaping(caret() - 1), character = 48
+				break
 			// /
 			case 47:
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((token(previous || 1) == 5 || token(peek() || 1) == 5) && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
+						// keep words apart, a dot only starts one when a digit follows it
+						if (word(character = previous) && previous !== 46 ? peek() !== 46 ? peek() !== 35 && word(peek()) || peek() === 40 || peek() === 92 : slice(caret(), caret() + 2) >= 0 : characters && previous < 33) characters += ' '
 						break
 					default:
 						characters += '/'
