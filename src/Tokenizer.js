@@ -10,20 +10,20 @@ export var characters = ''
 
 /*
 One digit per ASCII character code. The lower three bits hold the type returned by token(),
-the fourth bit (8) marks the plain characters accepted by word(). The digits come from:
+and 0 marks the plain characters accepted by word(). The digits come from:
 
 Array.from({length: 128}, function (_, code) {
 	var value = String.fromCharCode(code)
-	if (/[\w#%*.-]/.test(value)) return 8 // plain
+	if (/[\w#%*.-]/.test(value)) return 0 // plain
 	if (/[\0\t\n\r ]/.test(value)) return 5 // whitespace
 	if (/[!+,/>@~;{}]/.test(value)) return 4 // isolate and breakpoint
 	if (/[:]/.test(value)) return 3 // accompanied
 	if (/["'([]/.test(value)) return 2 // opening delimit
 	if (/[)\]]/.test(value)) return 1 // closing delimit
-	return 0
+	return 8
 }).join('')
 */
-const types = Uint8Array.from('50000000055005000000000000000000542808022184488488888888883400404888888888888888888888888882010808888888888888888888888888840440')
+const types = Uint8Array.from('58888888855885888888888888888888542080822104400400000000003488484000000000000000000000000002818080000000000000000000000000048448')
 
 /**
  * @param {string} value
@@ -105,7 +105,8 @@ export const slice = (begin, end) => {
  * @return {boolean}
  */
 export const word = (type) => {
-	return types[type] > 7
+	// characters outside of ASCII are plain
+	return !types[type]
 }
 
 /**
@@ -163,7 +164,7 @@ export const declare = (root, parent, siblings) => {
 					if (depth) break
 					if (index > start)
 						if (token(type = look(index + 1)) === 4) value += slice(start, index)
-						else if (word(type) || token(type) === 2) break
+						else if (token(type) < 3) break
 						else return null
 					start = index + 1
 					break
@@ -273,6 +274,10 @@ export const escaping = (index) => {
 	// up to six of 0-9 A-F a-f
 	while (--count && (peek() > 47 && peek() < 58 || (peek() | 32) > 96 && (peek() | 32) < 103))
 		next()
+
+	// end the digits here, a removed comment would leave that to whatever follows it
+	if (count < 6 && peek() === 47)
+		return slice(index, position) + ' '
 
 	// a character that isn't a hex digit, or the whitespace that ends the digits
 	if (count === 6 || token(peek()) === 5)
