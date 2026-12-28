@@ -1074,6 +1074,23 @@ describe('Parser', () => {
     ).to.equal(`@container (min-width: 400px){.user div{border-left:1px solid hotpink;}.user span{border-top:none;}}`)
   })
 
+  test('comment between words', () => {
+    expect(
+      stylis(`
+        margin:1px/**/2px/**/-3px;
+        padding:1px/**/.5px;
+        font-family:é/**/b/**/é;
+        animation-name:\\62/**/c;
+        .a/**/.b./**/c/**/:hover{color:red;}
+        @media/**/screen/**/and/**/(min-width:1px){color:red;}
+      `)
+    ).to.equal([
+      `.user{margin:1px 2px -3px;padding:1px .5px;font-family:é b é;animation-name:\\62  c;}`,
+      `.user .a.b.c:hover{color:red;}`,
+      `@media screen and (min-width:1px){.user{color:red;}}`
+    ].join(''))
+  })
+
   test('comment in pseudo-selector arguments (#310)', () => {
     const element = compile(`tr:not(:first-child/* comm */) {border-top-width:1px;}`)
 
