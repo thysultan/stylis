@@ -84,7 +84,7 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 				switch (peek()) {
 					case 42: case 47:
 						append(comment(commenter(next(), caret()), root, parent, declarations), declarations)
-						if ((token(previous || 1) == 5 || token(peek() || 1) == 5 || (previous = charat(characters, strlen(characters) - 1)) > 46 && word(previous) && (peek() === 40 || word(peek()) && peek() !== 35 && peek() !== 46)) && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
+						if (word(character = previous) && (peek() === 40 || word(peek()) && peek() !== 35 && peek() !== 46) || token(previous) == 5 && strlen(characters) && charat(characters, strlen(characters) - 1) !== 32) characters += ' '
 						break
 					default:
 						characters += '/'
