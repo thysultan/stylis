@@ -50,6 +50,12 @@ describe('Middleware', () => {
     ].join(''))
   })
 
+  test('namespace pseudo-classes before the root', () => {
+    expect(serialize(compile(`.user{h1,:hover & h2{color:red;}}`), middleware([namespace, stringify]))).to.equal([
+      `h1.user.user,:hover .user h2.user{color:red;}`
+    ].join(''))
+  })
+
   test('namespace combinators', () => {
     expect(serialize(compile(`.user{>h1{width:0;} +h1{width:1;} ~h1 h2{width:2;} >h1>h2{width:3;}}`), middleware([namespace, stringify]))).to.equal([
       `.user>h1.user{width:0;}`, `.user+h1.user{width:1;}`, `.user~h1 h2.user{width:2;}`, `.user>h1>h2.user{width:3;}`
