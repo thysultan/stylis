@@ -1456,4 +1456,43 @@ describe('Parser', () => {
       `)
     ).to.equal(`@layer framework{@keyframes slide-left{from{margin-left:0;}to{margin-left:-100%;}}}`);
   });
+
+  test('deeply nested input', () => {
+    const depth = 50000
+    const nested = (open, body = '', close = '}') => compile(open.repeat(depth) + body + close.repeat(depth))
+
+    let [element] = nested('@media all{', 'a{color:red;}')
+    let levels = 0
+
+    while (element.type === '@media')
+      element = element.children[0], levels++
+
+    expect(levels).to.equal(depth)
+    expect(element.props).to.deep.equal(['a'])
+    expect(element.children[0].value).to.equal('color:red;')
+
+    expect(nested('&{', 'color:red;')).to.have.length(depth)
+    expect(nested('.a(', '', ')')).to.have.length(0)
+  })
+
+  test('siblings after nested blocks', () => {
+    expect(
+      stylis(`
+        @media print {
+          @supports (display: grid) {
+            .a { .b { color: red; } color: green; }
+            color: blue;
+          }
+          color: black;
+        }
+        color: white;
+      `)
+    ).to.equal([
+      `.user{color:white;}`,
+      `@media print{`,
+      `.user{color:black;}`,
+      `@supports (display: grid){.user{color:blue;}.user .a{color:green;}.user .a .b{color:red;}}`,
+      `}`
+    ].join(''))
+  })
 })
