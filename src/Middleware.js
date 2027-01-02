@@ -73,6 +73,20 @@ export const prefixer = (element, index, children, callback) => {
 }
 
 /**
+ * @param {string} value
+ * @param {string[]} children
+ */
+const scope = (value, children) => {
+	var index = sizeof(children)
+	while (token(charat(children[--index], 0)) < 4);
+	// in an element with :global() only its own class, id or attribute can take the root
+	if (children[++index + 1] === 'global')
+		while (children[index] && !match(children[index], /^[^(]*[.#[]/))
+			++index
+	children[index] = children[index] === ':' ? value + ':' : children[index] + value
+}
+
+/**
  * @param {object} element
  * @param {number} index
  * @param {object[]} children
@@ -91,11 +105,7 @@ export const namespace = (element) => {
 							// keep the root in front and add it to the last element, before any pseudo-class
 							if (index === 1 || index === 2 && children[1] === ' ') {
 								value = element + value
-								index = sizeof(children)
-								while (token(charat(children[--index], 0)) < 4);
-								// after :global() only a class or attribute can take the root
-								if (children[++index + 1] !== 'global' || children[index += 3] !== ':')
-									children[index] = children[index] === ':' ? element + ':' : children[index] + element
+								scope(element, children)
 								// an empty first child marks that the root is already in place
 								children[0] = ''
 							}
