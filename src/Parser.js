@@ -39,9 +39,13 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 	var children = rulesets
 	var reference = rule
 	var characters = type
+	var block = null
 
-	while (scanning)
-		if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
+	while (scanning || block)
+		if (!scanning)
+			// continue with the enclosing block
+			[value, root, parent, rule, rules, rulesets, pseudo, declarations, block] = block, length = pseudo, scanning = 1
+		else if (previous = character, character = next(), !parens && !strlen(characters) && word(character) && declare(rule, parent, declarations))
 			// declarations closed by } end the block
 			scanning = 125 - (character = char())
 		else if (word(character)) {
@@ -115,9 +119,12 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 					default:
 						append(reference = ruleset(characters, root, parent, index, offset, rules, points, type, props = [], children = [], length, rulesets), rulesets)
 
-						if (character === 123)
+						if (character === 123) {
+							block = [value, root, parent, rule, rules, rulesets, pseudo, declarations, block]
+							declarations = children, pseudo = length, character = 0
+
 							if (offset === 0)
-								parse(characters, root, reference, reference, props, rulesets, length, points, children)
+								value = characters, parent = rule = reference, rules = props
 							else {
 								switch (atrule) {
 									// c(ontainer)
@@ -131,12 +138,16 @@ export const parse = (value, root, parent, rule, rules, rulesets, pseudo, points
 									// d(ocument) m(edia) s(upports)
 									case 100: case 109: case 115:
 								}
-								if (offset) parse(value, reference, reference, rule && append(ruleset(value, reference, reference, 0, 0, rules, points, type, rules, props = [], length, children), children), rules, children, length, points, rule ? props : children)
-								else parse(characters, reference, reference, reference, [''], children, 0, points, children)
+								root = parent = reference, rulesets = children
+								if (!offset)
+									value = characters, rule = reference, rules = [''], pseudo = 0
+								else if (rule)
+									rule = append(ruleset(value, reference, reference, 0, 0, rules, points, type, rules, declarations = [], length, children), children)
 							}
+						}
 				}
 
-				index = offset = property = 0, variable = ampersand = 1, type = characters = '', length = pseudo
+				index = offset = property = parens = 0, variable = ampersand = 1, type = characters = '', length = pseudo
 				break
 			default:
 				// braces inside a custom property

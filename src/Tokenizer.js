@@ -291,11 +291,15 @@ export const escaping = (index) => {
  * @return {number}
  */
 export const delimiter = (type) => {
+	var depth = 1
+
 	while (next())
 		switch (character) {
 			// ] ) " '
 			case type:
-				return position
+				if (!--depth)
+					return position
+				break
 			// " '
 			case 34: case 39:
 				if (type !== 34 && type !== 39)
@@ -304,7 +308,7 @@ export const delimiter = (type) => {
 			// (
 			case 40:
 				if (type === 41)
-					delimiter(type)
+					depth++
 				break
 			// \
 			case 92:
