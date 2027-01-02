@@ -1,6 +1,6 @@
 import {MS, MOZ, WEBKIT, RULESET, KEYFRAMES, DECLARATION} from './Enum.js'
 import {match, charat, substr, strlen, sizeof, replace, combine, filter, assign} from './Utility.js'
-import {copy, lift, tokenize} from './Tokenizer.js'
+import {copy, lift, token, tokenize} from './Tokenizer.js'
 import {serialize} from './Serializer.js'
 import {prefix} from './Prefixer.js'
 
@@ -73,6 +73,25 @@ export const prefixer = (element, index, children, callback) => {
 }
 
 /**
+ * @param {string} value
+ * @param {string[]} children
+ */
+const scope = (value, children) => {
+	var index = sizeof(children)
+	// find the start of the last element
+	while (token(charat(children[--index], 0)) < 4);
+	// only what follows :global() can take the root, as long as it isn't a pseudo-class
+	if (children[++index + 1] === 'global' && children[index + 3] !== ':')
+		index += 3
+	if (children[index] !== ':')
+		children[index] += value
+	else if (children[index + 1] !== 'global')
+		children[index] = value + ':'
+	// an empty first child marks that the root is already in place
+	children[0] = ''
+}
+
+/**
  * @param {object} element
  * @param {number} index
  * @param {object[]} children
@@ -88,17 +107,9 @@ export const namespace = (element) => {
 							return substr(value, 1, strlen(value))
 						// + > ~
 						case 43: case 62: case 126:
-							// keep the root in front and add it once more to the last element, before any pseudo-class
-							if (index === 1 || index === 2 && children[1] === ' ') {
-								value = element + value
-								index = sizeof(children)
-								while (!match(children[--index], /^[\s+>~]$/));
-								if (children[++index] !== ':')
-									children[index] += element
-								else if (children[index + 1] !== 'global')
-									children[index] = element + ':'
-								element = ''
-							}
+							// keep the root in front
+							if (index === 1 || index === 2 && children[1] === ' ')
+								scope(element, children), value = element + value
 						// \0 (
 						case 0: case 40:
 							return value
@@ -110,6 +121,8 @@ export const namespace = (element) => {
 						case 32:
 							return index === 1 ? '' : value
 						default:
+							if (!children[0])
+								return value
 							switch (index) {
 								case 0: element = value
 									return sizeof(children) > 1 ? '' : value
