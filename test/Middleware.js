@@ -50,6 +50,42 @@ describe('Middleware', () => {
     ].join(''))
   })
 
+  test('namespace pseudo-classes before the root', () => {
+    expect(serialize(compile(`.user{h1,:hover & h2{color:red;}}`), middleware([namespace, stringify]))).to.equal([
+      `h1.user.user,:hover .user h2.user{color:red;}`
+    ].join(''))
+  })
+
+  test('namespace combinators', () => {
+    expect(serialize(compile(`.user{>h1{width:0;} +h1{width:1;} ~h1 h2{width:2;} >h1>h2{width:3;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>h1.user{width:0;}`, `.user+h1.user{width:1;}`, `.user~h1 h2.user{width:2;}`, `.user>h1>h2.user{width:3;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user>h1{width:0;} .user>h1>h2{width:1;}`), middleware([namespace, stringify]))).to.equal([
+      `.user>h1.user{width:0;}`, `.user>h1>h2.user{width:1;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user{>li:nth-child(2n){width:0;} >:not(.a){width:1;} >h1::before{width:2;} >h1::part(a):not(:hover){width:3;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>li.user:nth-child(2n){width:0;}`, `.user>.user:not(.a){width:1;}`, `.user>h1.user::before{width:2;}`, `.user>h1.user::part(a):not(:hover){width:3;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user{>:global(.bar){width:0;} >:global(.bar):not(.a):not(.b){width:1;} >h1:global(.bar):not(.a){width:2;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar{width:0;}`, `.user>.bar:not(.a):not(.b){width:1;}`, `.user>h1.user.bar:not(.a){width:2;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user{>:global(.bar):global(.baz).a{width:0;} >:global(.bar):not(.a)[b]{width:1;} >:global(.bar):hover.a{width:2;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar.baz.a.user{width:0;}`, `.user>.bar:not(.a)[b].user{width:1;}`, `.user>.bar:hover.a.user{width:2;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user{>:global(.bar).a{width:0;} >h1,:global(.bar) & h2{width:1;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar.a.user{width:0;}`, `.user>h1.user,.bar .user h2.user{width:1;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user[x]>h1{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `[x]>h1.user{color:red;}`
+    ].join(''))
+  })
+
   test('namespace escaped selectors', () => {
     expect(serialize(compile(`.user .a\\:b{color:red;}`), middleware([namespace, stringify]))).to.equal([
       `.a\\:b.user.user{color:red;}`

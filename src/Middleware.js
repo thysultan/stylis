@@ -1,6 +1,6 @@
 import {MS, MOZ, WEBKIT, RULESET, KEYFRAMES, DECLARATION} from './Enum.js'
-import {match, charat, substr, strlen, sizeof, replace, combine, filter, assign} from './Utility.js'
-import {copy, lift, tokenize} from './Tokenizer.js'
+import {match, charat, substr, sizeof, replace, combine, filter, assign} from './Utility.js'
+import {copy, lift, token, tokenize} from './Tokenizer.js'
 import {serialize} from './Serializer.js'
 import {prefix} from './Prefixer.js'
 
@@ -83,28 +83,46 @@ export const namespace = (element) => {
 			element.props = element.props.map(function (value) {
 				return combine(tokenize(value), function (value, index, children) {
 					switch (charat(value, 0)) {
-						// \f
-						case 12:
-							return substr(value, 1, strlen(value))
-						// \0 ( + > ~
-						case 0: case 40: case 43: case 62: case 126:
+						// + > ~
+						case 43: case 62: case 126:
+							// keep the root in front and add it to the last element, before any pseudo-class
+							if (index === 1 || index === 2 && children[1] === ' ') {
+								value = element + value
+								index = sizeof(children)
+								while (token(charat(children[--index], 0)) < 4);
+								// in an element with :global() only its own class, id or attribute can take the root
+								if (children[++index + 1] === 'global')
+									while (children[index] && !match(children[index], /^[^(]*[.#[]/))
+										++index
+								children[index] = children[index] === ':' ? element + ':' : children[index] + element
+								// an empty first child marks that the root is already in place
+								children[0] = ''
+							}
+						// \0
+						case 0:
 							return value
 						// :
 						case 58:
-							if (children[++index] === 'global')
-								children[index] = '', children[++index] = '\f' + substr(children[index], index = 1, -1)
+							if (children[index + 1] === 'global')
+								return children[index + 1] = ''
+							return value
+						// (
+						case 40:
+							// what :global() wraps is printed without the parentheses
+							return children[index - 1] ? value : substr(value, 1, -1)
 						// \s
 						case 32:
 							return index === 1 ? '' : value
 						default:
-							switch (index) {
-								case 0: element = value
-									return sizeof(children) > 1 ? '' : value
-								case index = sizeof(children) - 1: case 2:
-									return index === 2 ? value + element + element : value + element
-								default:
-									return value
+							if (children[0]) {
+								if (!index)
+									return element = value, children[1] ? '' : value
+								if (index === 2)
+									value += element
+								if (!children[index + 1])
+									value += element
 							}
+							return value
 					}
 				})
 			})
