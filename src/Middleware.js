@@ -73,25 +73,6 @@ export const prefixer = (element, index, children, callback) => {
 }
 
 /**
- * @param {string} value
- * @param {string[]} children
- */
-const scope = (value, children) => {
-	var index = sizeof(children)
-	// find the start of the last element
-	while (token(charat(children[--index], 0)) < 4);
-	// only what follows :global() can take the root, as long as it isn't a pseudo-class
-	if (children[++index + 1] === 'global' && children[index + 3] !== ':')
-		index += 3
-	if (children[index] !== ':')
-		children[index] += value
-	else if (children[index + 1] !== 'global')
-		children[index] = value + ':'
-	// an empty first child marks that the root is already in place
-	children[0] = ''
-}
-
-/**
  * @param {object} element
  * @param {number} index
  * @param {object[]} children
@@ -107,9 +88,17 @@ export const namespace = (element) => {
 							return substr(value, 1, strlen(value))
 						// + > ~
 						case 43: case 62: case 126:
-							// keep the root in front
-							if (index === 1 || index === 2 && children[1] === ' ')
-								scope(element, children), value = element + value
+							// keep the root in front and add it to the last element, before any pseudo-class
+							if (index === 1 || index === 2 && children[1] === ' ') {
+								value = element + value
+								index = sizeof(children)
+								while (token(charat(children[--index], 0)) < 4);
+								// after :global() only a class or attribute can take the root
+								if (children[++index + 1] !== 'global' || children[index += 3] !== ':')
+									children[index] = children[index] === ':' ? element + ':' : children[index] + element
+								// an empty first child marks that the root is already in place
+								children[0] = ''
+							}
 						// \0 (
 						case 0: case 40:
 							return value
@@ -121,16 +110,15 @@ export const namespace = (element) => {
 						case 32:
 							return index === 1 ? '' : value
 						default:
-							if (!children[0])
-								return value
-							switch (index) {
-								case 0: element = value
-									return sizeof(children) > 1 ? '' : value
-								case index = sizeof(children) - 1: case 2:
-									return index === 2 ? value + element + element : value + element
-								default:
-									return value
+							if (children[0]) {
+								if (!index)
+									return element = value, children[1] ? '' : value
+								if (index === 2)
+									value += element
+								if (!children[index + 1])
+									value += element
 							}
+							return value
 					}
 				})
 			})
