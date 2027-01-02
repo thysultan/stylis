@@ -1,4 +1,4 @@
-import {IMPORT, LAYER, COMMENT, RULESET, DECLARATION, KEYFRAMES, NAMESPACE} from './Enum.js'
+import {IMPORT, LAYER, CHARSET, COMMENT, RULESET, DECLARATION, KEYFRAMES, NAMESPACE} from './Enum.js'
 import {strlen} from './Utility.js'
 
 /**
@@ -24,7 +24,7 @@ export const serialize = (children, callback) => {
  */
 export const stringify = (element, index, children, callback) => {
 	switch (element.type) {
-		case IMPORT: case NAMESPACE: case DECLARATION: return element.return = element.return || element.value
+		case IMPORT: case CHARSET: case NAMESPACE: case DECLARATION: return element.return = element.return || element.value
 		case COMMENT: return ''
 		case KEYFRAMES: return element.return = element.value + '{' + serialize(element.children, callback) + '}'
 		case RULESET: if (!strlen(element.value = element.props.join(','))) return ''

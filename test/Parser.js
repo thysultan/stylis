@@ -410,6 +410,10 @@ describe('Parser', () => {
     ).to.equal(`.user div :hover{color:blue;}`)
   })
 
+  test('@charset', () => {
+    expect(serialize(compile(`@charset "UTF-8";a{color:red;}`), stringify)).to.equal(`@charset "UTF-8";a{color:red;}`)
+  })
+
   test('@import', () => {
     expect(stylis(`@import url('http://example.com');`)).to.equal(`@import url('http://example.com');`)
   })
