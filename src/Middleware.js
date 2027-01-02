@@ -88,11 +88,19 @@ export const namespace = (element) => {
 							return substr(value, 1, strlen(value))
 						// + > ~
 						case 43: case 62: case 126:
-							// keep the root in front, an empty first child marks that it's already printed
-							if (index === 1 || index === 2 && children[1] === ' ')
-								children[0] = '', value = element + value
-						// \0
-						case 0:
+							// keep the root in front and add it once more to the last element, before any pseudo-class
+							if (index === 1 || index === 2 && children[1] === ' ') {
+								value = element + value
+								index = sizeof(children)
+								while (!match(children[--index], /^[\s+>~]$/));
+								if (children[++index] !== ':')
+									children[index] += element
+								else if (children[index + 1] !== 'global')
+									children[index] = element + ':'
+								element = ''
+							}
+						// \0 (
+						case 0: case 40:
 							return value
 						// :
 						case 58:
@@ -101,18 +109,15 @@ export const namespace = (element) => {
 						// \s
 						case 32:
 							return index === 1 ? '' : value
-						// (
-						case 40:
-							// nothing can follow a pseudo-element like ::part(), and :global() stays without the root
-							if (children[0] || match(children[index - 3], /^[:\f]/))
-								return value
 						default:
 							switch (index) {
 								case 0: element = value
-									return children[1] ? '' : value
-								case 2: if (children[0]) value += element
+									return sizeof(children) > 1 ? '' : value
+								case index = sizeof(children) - 1: case 2:
+									return index === 2 ? value + element + element : value + element
+								default:
+									return value
 							}
-							return children[index + 1] ? value : value + element
 					}
 				})
 			})

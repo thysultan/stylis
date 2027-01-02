@@ -59,12 +59,16 @@ describe('Middleware', () => {
       `.user>h1.user{width:0;}`, `.user>h1>h2.user{width:1;}`
     ].join(''))
 
-    expect(serialize(compile(`.user{>li:nth-child(2n){width:0;} &>li:not(.a){width:1;} >:not(.a) h1{width:2;}}`), middleware([namespace, stringify]))).to.equal([
-      `.user>li:nth-child(2n).user{width:0;}`, `.user>li:not(.a).user{width:1;}`, `.user>:not(.a) h1.user{width:2;}`
+    expect(serialize(compile(`.user{>li:nth-child(2n){width:0;} >:not(.a){width:1;} >h1::before{width:2;} >h1::part(a):not(:hover){width:3;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>li.user:nth-child(2n){width:0;}`, `.user>.user:not(.a){width:1;}`, `.user>h1.user::before{width:2;}`, `.user>h1.user::part(a):not(:hover){width:3;}`
     ].join(''))
 
-    expect(serialize(compile(`.user{>:global(.bar){width:0;} >:global(.bar):not(.a){width:1;} >h1::part(a){width:2;}}`), middleware([namespace, stringify]))).to.equal([
-      `.user>.bar{width:0;}`, `.user>.bar:not(.a){width:1;}`, `.user>h1::part(a){width:2;}`
+    expect(serialize(compile(`.user{>:global(.bar){width:0;} >:global(.bar):not(.a):not(.b){width:1;} >h1:global(.bar):not(.a){width:2;}}`), middleware([namespace, stringify]))).to.equal([
+      `.user>.bar{width:0;}`, `.user>.bar:not(.a):not(.b){width:1;}`, `.user>h1.user.bar:not(.a){width:2;}`
+    ].join(''))
+
+    expect(serialize(compile(`.user[x]>h1{color:red;}`), middleware([namespace, stringify]))).to.equal([
+      `[x]>h1.user{color:red;}`
     ].join(''))
   })
 
